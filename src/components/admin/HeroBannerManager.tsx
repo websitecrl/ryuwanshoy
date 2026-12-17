@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Eye, EyeOff, Plus, GripVertical, Search, X, Monitor, Pencil } from 'lucide-react'
 import DeleteButton from '@/components/admin/DeleteButton'
+import SiteLogo from '@/components/shared/SiteLogo'
 import { compressImage } from '@/lib/image-compress'
 
 type HeroSlide = {
@@ -21,6 +22,26 @@ type SeriesSummary = {
   title: string
   slug: string
   cover_image: string | null
+}
+
+function BannerPreview({ series, headline, image }: {
+  series?: string
+  headline: string | null
+  image: string | null
+}) {
+  return (
+    <div className="grid overflow-hidden rounded-xl border-2 border-ryu-ink bg-ryu-surface-1 sm:grid-cols-2">
+      <div className="flex flex-col justify-center gap-2 p-5 wrap-anywhere">
+        <strong className="text-xl">{series || headline || 'Featured'}</strong>
+        {series && headline && <p className="text-sm text-ryu-text-2">{headline}</p>}
+      </div>
+      <div className="ryu-burst order-first flex h-40 justify-center sm:order-last">
+        {image
+          ? <img src={image} alt="Banner preview" className="size-full bg-ryu-on-primary object-contain" />
+          : <SiteLogo className="my-auto size-24" />}
+      </div>
+    </div>
+  )
 }
 
 export default function HeroBannerManager() {
@@ -188,18 +209,14 @@ return (
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm" style={{ color: 'var(--ryu-text-2)' }}>
-          Max 5 slides. Only visible slides show on the site.
+          Up to 5 visible slides follow the latest release.
         </p>
         {slides.length < 5 && (
           <button
             onClick={() => { setShowForm(p => !p); setCreateError(null) }}
             aria-label={showForm ? 'Cancel' : 'Add slide'}
-            className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 max-md:min-h-11 max-md:w-11 max-md:justify-center max-md:px-0 rounded-lg text-sm font-semibold cursor-pointer transition-colors duration-100"
-            style={{
-              background: showForm ? 'var(--ryu-surface-3)' : 'var(--ryu-surface-2)',
-              border: '1px solid var(--ryu-border)',
-              color: 'var(--ryu-text)',
-            }}
+            aria-expanded={showForm}
+            className={`ryu-button shrink-0 text-sm ${showForm ? 'ryu-button--paper' : ''}`}
           >
             {showForm
               ? <><X size={14} className="max-md:size-[18px]" /> <span className="max-md:hidden">Cancel</span></>
@@ -329,20 +346,12 @@ return (
               <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--ryu-text-2)' }}>
                 <Monitor size={13} /> Site Preview
               </div>
-              <div className="relative w-full rounded-lg overflow-hidden flex items-end"
-                style={{ height: 140, background: newImagePreview ? `url(${newImagePreview}) center/cover` : 'var(--ryu-cover-1)' }}>
-                <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, color-mix(in srgb, var(--ryu-shadow) 70%, transparent), transparent)' }} />
-                <div className="relative px-4 pb-4">
-                  {newHeadline && <div className="text-[var(--ryu-on-image)] font-bold text-lg leading-tight">{newHeadline}</div>}
-                  {selectedSeries && <div className="text-[color-mix(in_srgb,var(--ryu-on-image)_70%,transparent)] text-sm mt-0.5">{selectedSeries.title}</div>}
-                </div>
-              </div>
+              <BannerPreview series={selectedSeries?.title} headline={newHeadline} image={newImagePreview} />
             </div>
           )}
 
           <button onClick={handleCreate} disabled={creating}
-            className="px-4 py-2.5 max-md:min-h-11 rounded-lg text-sm font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
-            style={{ background: 'var(--ryu-primary)', color: 'var(--ryu-on-primary)', border: '1px solid var(--ryu-primary-deep)' }}>
+            className="ryu-button text-sm">
             {creating ? 'Creating…' : 'Create Slide'}
           </button>
         </div>
@@ -350,10 +359,10 @@ return (
 
       {loading && <div className="text-sm" style={{ color: 'var(--ryu-text-3)' }}>Loading slides…</div>}
 
-      {!loading && slides.length === 0 && (
-        <div className="rounded-xl px-6 py-12 text-center text-sm"
+        {!loading && !showForm && !error && slides.length === 0 && (
+          <div className="rounded-xl px-6 py-7 text-center text-sm"
           style={{ background: 'var(--ryu-surface-2)', border: '1px solid var(--ryu-border)', color: 'var(--ryu-text-3)' }}>
-          No slides yet. Add one to get started.
+          No slides yet. The latest published comic appears first.
         </div>
       )}
 
@@ -533,22 +542,9 @@ return (
             )}
 
             {previewSlide?.id === slide.id && (
-              <div className="relative w-full rounded-xl overflow-hidden flex items-end"
-                style={{
-                  height: 320,
-                  background: 'var(--ryu-surface-3)',
-                  border: '1px solid var(--ryu-border)',
-                }}>
-                {previewSlide.banner_image
-                  ? <img src={previewSlide.banner_image} alt={previewSlide.headline ?? 'Slide preview'} className="absolute inset-0 w-full h-full object-contain" />
-                  : <div className="absolute inset-0" style={{ background: 'var(--ryu-cover-1)' }} />
-                }
-                <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, color-mix(in srgb, var(--ryu-shadow) 75%, transparent), transparent)' }} />
-                <div className="relative px-6 pb-5">
-                  {previewSlide.headline && <div className="text-[var(--ryu-on-image)] font-bold text-xl leading-tight">{previewSlide.headline}</div>}
-                  {previewSlide.series && <div className="text-[color-mix(in_srgb,var(--ryu-on-image)_70%,transparent)] text-sm mt-1">{previewSlide.series.title}</div>}
-                </div>
-                <button onClick={() => setPreviewSlide(null)}
+              <div className="relative">
+                <BannerPreview series={previewSlide.series?.title} headline={previewSlide.headline} image={previewSlide.banner_image} />
+                <button aria-label="Close preview" onClick={() => setPreviewSlide(null)}
                   className="tap-area absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
                   style={{ background: 'color-mix(in srgb, var(--ryu-shadow) 50%, transparent)', color: 'var(--ryu-on-image)', border: 'none' }}>
                   <X size={14} />

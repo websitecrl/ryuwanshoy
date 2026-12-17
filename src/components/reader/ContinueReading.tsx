@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { X } from 'lucide-react'
+import { Bookmark, X } from 'lucide-react'
 import { useMaxAge } from '@/hooks/useSavedAge'
 import { fitsAge } from '@/lib/age'
 
@@ -74,7 +74,7 @@ export default function ContinueReading() {
       }}
     >
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <span style={{ color: 'var(--ryu-accent-deep)', fontSize: 15 }}>🔖</span>
+        <Bookmark size={20} className="shrink-0" fill="var(--ryu-accent-deep)" />
         <div className="min-w-0">
           <p
             className="font-reader"
@@ -94,14 +94,7 @@ export default function ContinueReading() {
       <div className="flex items-center gap-2 shrink-0">
         <Link
           href={href}
-          className="font-comic inline-flex items-center gap-1"
-          style={{
-            height: 34, padding: '0 14px',
-            background: 'var(--ryu-accent)', color: 'var(--ryu-on-accent)',
-            border: '2.5px solid var(--ryu-ink)', borderRadius: 8,
-            fontSize: 13, letterSpacing: '0.05em', textTransform: 'uppercase',
-            boxShadow: '4px 4px 0 var(--ryu-ink)',
-          }}
+          className="ryu-button ryu-button--yellow text-sm"
         >
           Continue →
         </Link>

@@ -54,18 +54,7 @@ function FilterPill({ active, large = false, onClick, children }: {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      // motion-pop: a small bounce when the pill becomes active (globals.css, "Reader motion")
-      className={`rounded-full ${large ? 'px-4 min-h-10 text-[13px]' : 'px-3 py-1'} ${active ? 'motion-pop' : ''}`}
-      style={{
-        fontFamily: FONT,
-        fontWeight: active ? 600 : 500,
-        letterSpacing: active ? '0.02em' : '0',
-        textTransform: active ? 'uppercase' : 'none',
-        ...(large ? {} : { fontSize: active ? '12px' : '11px' }),
-        border: active ? '0.5px solid var(--ryu-primary)' : '0.5px solid var(--ryu-border)',
-        background: active ? 'color-mix(in srgb, var(--ryu-primary) 12%, transparent)' : 'transparent',
-        color: active ? 'var(--ryu-primary)' : 'var(--ryu-text-secondary)',
-      }}
+      className={`rounded-xl border-2 font-medium hover:border-ryu-primary ${large ? 'px-4 min-h-11 text-sm' : 'px-3 min-h-9 text-[13px]'} ${active ? 'motion-pop border-ryu-on-accent bg-ryu-accent-deep text-ryu-on-accent' : 'border-ryu-border text-ryu-text-2'}`}
     >
       {children}
     </button>
@@ -189,19 +178,21 @@ export default function SeriesGrid({ series, chapterCounts }: SeriesGridProps) {
         className="border-b"
         style={{ borderColor: 'var(--ryu-border)', background: 'var(--ryu-surface-1)' }}
       >
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-12 py-5 flex items-center gap-6 flex-wrap">
-          <div className="relative flex-1 max-w-[520px]">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-12 py-5 flex items-center gap-3 sm:gap-6 flex-wrap">
+          <h1 className="font-comic text-3xl">Comics</h1>
+          <div className="relative min-w-[min(100%,17rem)] flex-1 max-w-[520px]">
             <Search
               size={14}
               className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               style={{ color: 'var(--ryu-text-muted)' }}
             />
             <input
-              type="text"
+              type="search"
+              aria-label="Search comics"
               placeholder="Search comics by title or genre..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full h-9 pl-8 pr-4 rounded-lg text-sm outline-none transition-colors"
+              className="w-full h-11 pl-9 pr-4 rounded-xl text-base sm:text-sm outline-none transition-colors"
               style={{
                 border: '0.5px solid var(--ryu-border)',
                 background: 'var(--ryu-bg)',
@@ -214,7 +205,7 @@ export default function SeriesGrid({ series, chapterCounts }: SeriesGridProps) {
       </div>
 
       <div
-        className="sticky top-[52px] z-30 border-b"
+        className="sticky top-16 z-30 border-b"
         style={{ background: 'var(--ryu-surface-1)', borderColor: 'var(--ryu-border)' }}
       >
         <div className="max-w-[1600px] mx-auto px-4 sm:px-12 py-3 flex items-center justify-between gap-2 sm:gap-4">
@@ -244,13 +235,13 @@ export default function SeriesGrid({ series, chapterCounts }: SeriesGridProps) {
             className="sm:hidden -my-1.5 h-11 shrink-0 flex items-center"
           >
             <span
-              className="h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-xs"
+              className="h-10 px-2.5 rounded-lg flex items-center gap-1.5 text-xs"
               style={{
                 fontFamily: FONT,
                 fontWeight: 600,
                 border: activeCount > 0 ? '0.5px solid var(--ryu-primary)' : '0.5px solid var(--ryu-border)',
                 background: activeCount > 0 ? 'color-mix(in srgb, var(--ryu-primary) 12%, transparent)' : 'transparent',
-                color: activeCount > 0 ? 'var(--ryu-primary)' : 'var(--ryu-text-secondary)',
+                color: activeCount > 0 ? 'var(--ryu-primary-deep)' : 'var(--ryu-text-secondary)',
               }}
             >
               <SlidersHorizontal size={14} />
@@ -271,9 +262,10 @@ export default function SeriesGrid({ series, chapterCounts }: SeriesGridProps) {
           <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 sm:flex-none sm:shrink-0">
             <BookmarksNavLink allSeries={series} className="grow shrink-0 justify-center sm:grow-0" />
             <select
+              aria-label="Sort comics"
               value={sort}
               onChange={e => setSort(e.target.value)}
-              className="grow min-w-[6.75rem] sm:grow-0 sm:min-w-0 sm:shrink-0 h-8 px-3 rounded-lg text-[11px] outline-none cursor-pointer"
+              className="grow min-w-[6.75rem] sm:grow-0 sm:min-w-0 sm:shrink-0 h-10 px-2 rounded-lg text-xs outline-none cursor-pointer"
               style={{
                 border: '0.5px solid var(--ryu-border)',
                 background: 'var(--ryu-bg)',
@@ -366,14 +358,7 @@ export default function SeriesGrid({ series, chapterCounts }: SeriesGridProps) {
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
-                className="flex-1 h-11 rounded-xl text-sm"
-                style={{
-                  fontFamily: FONT,
-                  fontWeight: 600,
-                  background: 'var(--ryu-primary)',
-                  color: 'var(--ryu-on-primary)',
-                  border: '1px solid var(--ryu-primary-deep)',
-                }}
+                className="ryu-button flex-1 text-sm"
               >
                 {filtered.length === 0
                   ? 'No comics match'

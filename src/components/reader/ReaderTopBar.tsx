@@ -62,7 +62,7 @@ export default function ReaderTopBar({
         // relative -> picker panel anchors here
         style={{ position: 'sticky' }}
       >
-        <div className="flex h-12 items-center gap-2 px-3">
+        <div className="flex h-12 items-center gap-1 px-1 sm:gap-2 sm:px-3">
 
           <Link
             href={`/comics/${seriesSlug}`}
@@ -75,7 +75,7 @@ export default function ReaderTopBar({
 
           <button
             onClick={e => { e.stopPropagation(); setPickerOpen(v => !v) }}
-            aria-label="Chapter list"
+            aria-label="Chapter list" aria-expanded={pickerOpen}
             className="flex-1 min-w-0 text-left group flex items-center gap-1.5 rounded-md px-1
                         transition-colors hover:bg-[var(--ryu-surface-3)]"
           >
@@ -118,15 +118,15 @@ export default function ReaderTopBar({
             )}
 
             <div
-              className="flex items-center rounded-md border p-0.5 ml-1 border-[var(--ryu-border)] bg-[var(--ryu-surface-2)]"
+              className="flex items-center rounded-xl border p-0.5 ml-1 border-[var(--ryu-border)] bg-[var(--ryu-surface-2)]"
               onClick={e => e.stopPropagation()}
             >
               <button
                 onClick={() => onModeChange('scroll')}
-                aria-label="Scroll mode"
-                className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                aria-label="Scroll mode" aria-pressed={mode === 'scroll'}
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2.5 text-xs font-medium transition-colors ${
                   mode === 'scroll'
-                    ? 'bg-[var(--ryu-text)] text-background'
+                    ? 'bg-ryu-accent-deep text-ryu-on-accent shadow-sm'
                     : `${mutedText} ${hoverText}`
                 }`}
               >
@@ -135,10 +135,10 @@ export default function ReaderTopBar({
               </button>
               <button
                 onClick={() => onModeChange('flip')}
-                aria-label="Flip mode"
-                className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                aria-label="Flip mode" aria-pressed={mode === 'flip'}
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2.5 text-xs font-medium transition-colors ${
                   mode === 'flip'
-                    ? 'bg-[var(--ryu-text)] text-background'
+                    ? 'bg-ryu-accent-deep text-ryu-on-accent shadow-sm'
                     : `${mutedText} ${hoverText}`
                 }`}
               >
@@ -176,7 +176,7 @@ export default function ReaderTopBar({
               </span>
               <button
                 onClick={() => setPickerOpen(false)}
-                className={`p-1 rounded transition-colors ${mutedText} ${hoverText}`}
+                className={`p-2 rounded transition-colors ${mutedText} ${hoverText}`}
                 aria-label="Close chapter list"
               >
                 <X size={14} />
@@ -221,7 +221,7 @@ export default function ReaderTopBar({
           onClick={e => { e.stopPropagation(); onToggleVisibility() }}
           aria-label="Show UI"
           className="fixed top-3 right-3 z-50 flex items-center justify-center
-                     w-8 h-8 rounded-full border backdrop-blur-sm transition-colors
+                     w-11 h-11 rounded-full border backdrop-blur-sm transition-colors
                      bg-[var(--ryu-surface-1)]/80 border-[var(--ryu-border)]
                      text-[var(--ryu-text-2)] hover:text-[var(--ryu-text)]"
         >

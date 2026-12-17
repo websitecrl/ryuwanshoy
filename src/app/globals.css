@@ -73,8 +73,9 @@
 :root {
   color-scheme: light;
 
+  --ryu-paper: #FFF8E9;
   --ryu-primary: #F97316;
-  --ryu-primary-deep: #EA580C;
+  --ryu-primary-deep: #B94404;
   --ryu-primary-soft: #FFEDD5;
   --ryu-on-primary: #1C1917; /* text/icons on --ryu-primary; white only reaches 2.8:1 on the orange */
   --ryu-accent: #FEF08A;
@@ -87,17 +88,15 @@
   --ryu-border: #FED7AA;
   --ryu-border-soft: #FEE7C6;
   --ryu-text: #1C1917;
-  --ryu-text-2: #78716C;
-  --ryu-text-3: #A8A29E;
+  --ryu-text-2: #685D53;
+  --ryu-text-3: #766858;
   --ryu-ink: #1C1917; /* outlines + hard offset shadows on cartoon-style buttons/cards */
-  /* Age gate backdrop: fully opaque so a mature page never shows through. */
-  --ryu-overlay: #000000;
   /* Illustration type tags (dark values in .dark). */
   --ryu-tag-sketch-bg: #FFF7ED;   --ryu-tag-sketch-fg: #9A3412;
   --ryu-tag-wip-bg: #FEF08A;      --ryu-tag-wip-fg: #713F12;
-  --ryu-tag-meme-bg: #E1F5EE;     --ryu-tag-meme-fg: #085041;
-  --ryu-tag-fanart-bg: #FBEAF0;   --ryu-tag-fanart-fg: #72243E;
-  --ryu-tag-announce-bg: #E6F1FB; --ryu-tag-announce-fg: #0C447C;
+  --ryu-tag-meme-bg: var(--ryu-tag-wip-bg);   --ryu-tag-meme-fg: var(--ryu-tag-wip-fg);
+  --ryu-tag-fanart-bg: var(--ryu-primary-soft);   --ryu-tag-fanart-fg: var(--ryu-on-primary-soft);
+  --ryu-tag-announce-bg: var(--ryu-primary-soft);   --ryu-tag-announce-fg: var(--ryu-on-primary-soft);
 
   /* Aliases for names the app used without defining; prefer the real tokens. */
   --ryu-bg: var(--background);
@@ -105,13 +104,13 @@
   --ryu-text-secondary: var(--ryu-text-2);
   --ryu-border-hover: var(--ryu-primary);
 
-  /* Delete actions. Text on it is dark in .dark: white on #F87171 is only 2.8:1. */
+  /* Delete actions */
   --ryu-danger: var(--destructive);
   --ryu-on-danger: #FFFFFF;
 
   /* Status colors (dark values in .dark). */
-  --ryu-success: #16A34A;
-  --ryu-warning: #D97706;
+  --ryu-success: #855000;
+  --ryu-warning: #9A4406;
 
   /* Tints mixed from the base colors, so they follow .dark. */
   --ryu-danger-soft:    color-mix(in srgb, var(--ryu-danger) 10%, transparent);
@@ -137,13 +136,13 @@
 
   /* Placeholder covers for a series with no image (same in both themes). */
   --ryu-cover-1: linear-gradient(145deg, #3D1A0E 0%, #7C2D12 100%);
-  --ryu-cover-2: linear-gradient(145deg, #1A1A3E 0%, #312E81 100%);
-  --ryu-cover-3: linear-gradient(145deg, #0F2A1A 0%, #14532D 100%);
-  --ryu-cover-4: linear-gradient(145deg, #2A0A2E 0%, #581C87 100%);
-  --ryu-cover-5: linear-gradient(145deg, #1A2A0A 0%, #365314 100%);
-  --ryu-cover-6: linear-gradient(145deg, #0A1A2A 0%, #1E3A5F 100%);
+  --ryu-cover-2: var(--ryu-cover-7);
+  --ryu-cover-3: var(--ryu-cover-1);
+  --ryu-cover-4: var(--ryu-cover-7);
+  --ryu-cover-5: var(--ryu-cover-1);
+  --ryu-cover-6: var(--ryu-cover-7);
   --ryu-cover-7: linear-gradient(145deg, #2A1A0A 0%, #78350F 100%);
-  --ryu-cover-8: linear-gradient(145deg, #1A0A2A 0%, #4C1D95 100%);
+  --ryu-cover-8: var(--ryu-cover-7);
 
   /* shadcn tokens (primary/accent alias the --ryu-* tokens). */
   --background: #FFFBF5;
@@ -160,7 +159,7 @@
   --muted-foreground: #78716C;
   --accent: var(--ryu-primary-soft);
   --accent-foreground: var(--ryu-primary-deep);
-  --destructive: #DC2626;
+  --destructive: #AC3600;
   --border: #FED7AA;
   --input: #FFF7ED;
   --ring: var(--ryu-primary);
@@ -179,7 +178,7 @@
   /* Charts */
   --chart-1: var(--ryu-primary);
   --chart-2: #FACC15;
-  --chart-3: #16A34A;
+  --chart-3: var(--ryu-accent);
   --chart-4: #EA580C;
   --chart-5: #78716C;
 }
@@ -205,17 +204,17 @@
   --ryu-border-soft: #2E241B;
   --ryu-text: #FFFBF5;
   --ryu-text-2: #BFB1A0;
-  --ryu-text-3: #8A7A6B;
+  --ryu-text-3: #B6A592;
   --ryu-ink: #4A3E33; /* lighter-dark outline — cream (--ryu-text) glared as a border in dark */
   /* Illustration type tags: the light mode pastels glared as bright pills here. */
   --ryu-tag-sketch-bg: #431407;   --ryu-tag-sketch-fg: #FDBA74;
   --ryu-tag-wip-bg: #422006;      --ryu-tag-wip-fg: #FDE047;
-  --ryu-tag-meme-bg: #022C22;     --ryu-tag-meme-fg: #6EE7B7;
-  --ryu-tag-fanart-bg: #500724;   --ryu-tag-fanart-fg: #F9A8D4;
-  --ryu-tag-announce-bg: #172554; --ryu-tag-announce-fg: #93C5FD;
-  --ryu-on-danger: #1C1917; /* dark text on the lighter dark-mode red (white only reaches ~2.8:1) */
-  /* Lighter status colors so they read on charcoal (green-400 / amber-400). */
-  --ryu-success: #4ADE80;
+  --ryu-tag-meme-bg: var(--ryu-tag-wip-bg);   --ryu-tag-meme-fg: var(--ryu-tag-wip-fg);
+  --ryu-tag-fanart-bg: var(--ryu-primary-soft);   --ryu-tag-fanart-fg: var(--ryu-on-primary-soft);
+  --ryu-tag-announce-bg: var(--ryu-primary-soft);   --ryu-tag-announce-fg: var(--ryu-on-primary-soft);
+  --ryu-on-danger: #1C1917;
+  /* Lighter status colors so they read on charcoal. */
+  --ryu-success: #FACC15;
   --ryu-warning: #FBBF24;
   --ryu-on-success: #1C1917;
   --ryu-on-primary-soft: #FDBA74;
@@ -237,7 +236,7 @@
   --muted-foreground: #BFB1A0;
   --accent: var(--ryu-primary-soft);
   --accent-foreground: var(--ryu-primary-deep);
-  --destructive: #F87171;
+  --destructive: #FF9757;
   --border: #3D2F22;
   --input: #2A2521;
   --ring: var(--ryu-primary);
@@ -255,7 +254,7 @@
   /* Charts */
   --chart-1: var(--ryu-primary);
   --chart-2: #FACC15;
-  --chart-3: #4ADE80;
+  --chart-3: var(--ryu-accent);
   --chart-4: #FB923C;
   --chart-5: #BFB1A0;
 }
@@ -267,6 +266,98 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Shared print details */
+.ryu-burst, .ryu-panel.ryu-burst {
+  background-color: var(--ryu-accent-deep);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--ryu-primary) 40%, transparent) 1px, transparent 1.5px),
+    repeating-conic-gradient(from -5deg at 50% 85%, var(--ryu-paper) 0deg, transparent 10deg 20deg);
+  background-size: 8px 8px, auto;
+}
+
+.ryu-panel {
+  background: var(--ryu-surface-1);
+  border: 2px solid var(--ryu-ink);
+  border-radius: 1.25rem;
+  box-shadow: 4px 5px 0 var(--ryu-ink);
+}
+
+@layer components {
+  .ryu-button { display: inline-flex; }
+}
+.ryu-button {
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--ryu-on-primary);
+  border-radius: 0.8rem;
+  background: var(--ryu-primary);
+  color: var(--ryu-on-primary);
+  box-shadow: 2px 3px 0 var(--ryu-on-primary);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.ryu-button--yellow { background: var(--ryu-accent-deep); }
+.ryu-button--paper { background: var(--ryu-paper); }
+.ryu-button:disabled {
+  background: var(--ryu-surface-3);
+  color: var(--ryu-text-2);
+  border-color: var(--ryu-border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .ryu-button:enabled:hover, a.ryu-button:hover {
+    background: var(--ryu-accent);
+  }
+}
+
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--ryu-primary-deep);
+  outline-offset: 3px;
+}
+button:enabled { cursor: pointer; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ryu-button, .admin-root :is(a, button), .age-gate button {
+    transition: background-color 160ms, color 160ms, box-shadow 160ms, translate 160ms var(--ease-flow);
+  }
+  @media (hover: hover) {
+    .ryu-button:enabled:hover, a.ryu-button:hover {
+      translate: 0 -2px;
+      box-shadow: 3px 5px 0 var(--ryu-on-primary);
+    }
+  }
+  .admin-root :is(.action-bar, .stack-actions) :is(button:enabled, a):active {
+    translate: 0 2px;
+  }
+  body .ryu-button:not(:disabled):active {
+    translate: 2px 3px;
+    box-shadow: none;
+  }
+}
+
+.ryu-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-radius: 0.8rem;
+  color: var(--ryu-text-2);
+  font-weight: 500;
+  min-height: 44px;
+}
+.ryu-nav-item:hover { background: var(--ryu-primary-soft); color: var(--ryu-text); }
+.ryu-nav-item[aria-current] {
+  color: var(--ryu-on-accent);
+  background: var(--ryu-accent-deep);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--ryu-on-accent), 1px 2px var(--ryu-on-accent);
 }
 
 /* ─── Age gate (src/components/shared/AgeGate.tsx) ──────────────────────── */
@@ -331,15 +422,6 @@ html[data-reader-age="16"] .age-restricted[data-min-age="18"] > .age-restricted-
      action bars and the floating + button scrolled with the page instead of
      staying on screen. */
   animation: pageIn 280ms cubic-bezier(0.2, 0.6, 0.2, 1) backwards;
-}
-
-/* ─── Pulsing green dot ─────────────────────────────────────────────────── */
-@keyframes pulseDot {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
-  50%       { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
-}
-.animate-pulse-dot {
-  animation: pulseDot 2s infinite;
 }
 
 /* ─── Cover open animation — Phase 1: camera zoom in ───────────────────── */
@@ -472,6 +554,18 @@ html[data-reader-age="16"] .age-restricted[data-min-age="18"] > .age-restricted-
   }
 }
 
+/* ─── Admin workspace ──────────────────────────────────────────────────── */
+.admin-root .stack-table tbody tr:focus-within,
+.admin-root .stack-table tbody tr:hover {
+  background-color: var(--ryu-primary-soft);
+}
+.admin-root .stack-actions :is(button, a):hover {
+  box-shadow: 0 0 0 2px var(--ryu-primary);
+}
+.admin-root .action-bar {
+  box-shadow: 0 -6px 20px color-mix(in srgb, var(--ryu-ink) 6%, transparent);
+}
+
 /* ─── Admin on phones ───────────────────────────────────────────────────── */
 /* Every rule is inside one media query (the same breakpoint as Tailwind's md)
    and scoped to .admin-root (src/app/admin/layout.tsx), so the desktop admin
@@ -482,6 +576,38 @@ html[data-reader-age="16"] .age-restricted[data-min-age="18"] > .age-restricted-
 
 /* height of the phone top bar; 0 on desktop, where there is none */
 .admin-root { --admin-topbar-h: 0px; }
+
+.studio-field {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  border: 1.5px solid var(--ryu-text-3);
+  border-radius: 0.8rem;
+  background: var(--ryu-surface-2);
+  color: var(--ryu-text-2);
+  padding-left: 0.875rem;
+}
+.studio-field input {
+  min-width: 0;
+  flex: 1;
+  height: 3rem;
+  color: var(--ryu-text);
+  outline: none;
+}
+.studio-field:focus-within {
+  border-color: var(--ryu-primary-deep);
+  box-shadow: 0 0 0 3px var(--ryu-primary-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes shakeX {
+    20%, 60% { translate: -6px 0; }
+    40%, 80% { translate: 6px 0; }
+  }
+  .login-shake { animation: shakeX 380ms ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-in { animation: none; }
+}
 
 /* Wizard step 3, flip preview: height of one page (its width is 0.8108 of it).
    This is the value the component had inline; phones cap it further below. */

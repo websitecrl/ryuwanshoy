@@ -33,14 +33,10 @@ type Props = {
 export default function DashboardContent({ series, drafts, draftSeries }: Props) {
   const totalDrafts = drafts.length + draftSeries.length
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
       <div
-        className="rounded-xl overflow-hidden"
-        style={{
-          background: 'var(--ryu-surface-1)',
-          border: '1px solid var(--ryu-border)',
-        }}
+        className="ryu-panel min-w-0 overflow-hidden"
       >
         <div
           className="flex items-center justify-between px-5 py-4"
@@ -53,13 +49,13 @@ export default function DashboardContent({ series, drafts, draftSeries }: Props)
             >
               <BookOpen size={14} />
             </span>
-            <span className="text-sm font-semibold" style={{ color: 'var(--ryu-text)' }}>
+            <span className="text-lg font-semibold" style={{ color: 'var(--ryu-text)' }}>
               Series
             </span>
           </div>
           <Link
             href="/admin/series"
-            className="tap-area relative text-xs font-semibold"
+            className="tap-area relative text-sm font-semibold hover:underline"
             style={{ color: 'var(--ryu-primary-deep)' }}
           >
             View all →
@@ -130,7 +126,7 @@ export default function DashboardContent({ series, drafts, draftSeries }: Props)
 
               <Link
                 href={`/admin/series/${s.id}`}
-                className="shrink-0 max-md:flex max-md:items-center max-md:min-h-11 max-md:px-3.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg"
+                className="shrink-0 max-md:flex max-md:items-center max-md:min-h-11 max-md:px-3.5 text-xs font-semibold px-3 py-2 rounded-lg hover:shadow-[2px_2px_var(--ryu-ink)]"
                 style={{
                   background: 'var(--ryu-surface-2)',
                   border: '1px solid var(--ryu-border)',
@@ -145,11 +141,7 @@ export default function DashboardContent({ series, drafts, draftSeries }: Props)
       </div>
 
       <div
-        className="rounded-xl overflow-hidden"
-        style={{
-          background: 'var(--ryu-surface-1)',
-          border: '1px solid var(--ryu-border)',
-        }}
+        className="ryu-panel min-w-0 overflow-hidden"
       >
         <div
           className="flex items-center justify-between px-5 py-4"
@@ -163,7 +155,7 @@ export default function DashboardContent({ series, drafts, draftSeries }: Props)
               <FileEdit size={14} />
             </span>
             <div>
-              <span className="text-sm font-semibold" style={{ color: 'var(--ryu-text)' }}>
+              <span className="text-lg font-semibold" style={{ color: 'var(--ryu-text)' }}>
                 Drafts
               </span>
               <span
@@ -176,7 +168,7 @@ export default function DashboardContent({ series, drafts, draftSeries }: Props)
           </div>
           <Link
             href="/admin/drafts"
-            className="tap-area relative text-xs font-semibold"
+            className="tap-area relative text-sm font-semibold hover:underline"
             style={{ color: 'var(--ryu-primary-deep)' }}
           >
             View all →
@@ -215,7 +207,7 @@ export default function DashboardContent({ series, drafts, draftSeries }: Props)
               </div>
               <Link
                 href={`/admin/series/${s.id}`}
-                className="shrink-0 flex items-center gap-1.5 max-md:min-h-11 max-md:px-3.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg"
+                className="shrink-0 flex items-center gap-1.5 max-md:min-h-11 max-md:px-3.5 text-xs font-semibold px-3 py-2 rounded-lg hover:shadow-[2px_2px_var(--ryu-ink)]"
                 style={{ background: 'var(--ryu-surface-2)', border: '1px solid var(--ryu-border)', color: 'var(--ryu-text-2)' }}
               >
                 <FileEdit size={11} />
@@ -255,7 +247,7 @@ export default function DashboardContent({ series, drafts, draftSeries }: Props)
 
               <Link
                 href={`/admin/chapters/${draft.id}`}
-                className="shrink-0 flex items-center gap-1.5 max-md:min-h-11 max-md:px-3.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg"
+                className="shrink-0 flex items-center gap-1.5 max-md:min-h-11 max-md:px-3.5 text-xs font-semibold px-3 py-2 rounded-lg hover:shadow-[2px_2px_var(--ryu-ink)]"
                 style={{
                   background: 'var(--ryu-surface-2)',
                   border: '1px solid var(--ryu-border)',

@@ -102,12 +102,7 @@ export default function AdminChaptersPage() {
             </div>
           )}
         </div>
-        <Link href="/admin/series" className="max-md:hidden flex items-center gap-2 px-4 h-10 rounded-full text-sm font-semibold shrink-0 transition-opacity hover:opacity-80"
-            style={{
-              background: 'var(--ryu-primary-soft)',
-              color: 'var(--ryu-primary-deep)',
-              border: '1.5px solid var(--ryu-border)',
-            }}>
+        <Link href="/admin/series" className="ryu-button max-md:hidden shrink-0 text-sm">
             <Plus size={16} strokeWidth={2.5} /> New Chapter
           </Link>
       </div>

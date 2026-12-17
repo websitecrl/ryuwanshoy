@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fredoka } from "next/font/google";
 import "./globals.css";
 import ConditionalLayout from "@/components/shared/ConditionalLayout";
+import { LogoProvider } from '@/components/shared/SiteLogo'
 import AgeGate from "@/components/shared/AgeGate";
 import { getSettings } from "@/lib/settings";
 import { Toaster } from 'sonner'
@@ -44,19 +45,20 @@ export default async function RootLayout({ children,}: Readonly<{
         <script dangerouslySetInnerHTML={{ __html: AGE_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
-        <AgeGate>
-          <ConditionalLayout
+        <LogoProvider url={settings?.logo_url ?? null}>
+          <AgeGate>
+            <ConditionalLayout
               siteTitle={settings?.site_title ?? null}
-              logoUrl={settings?.logo_url ?? null}
               facebookUrl={settings?.facebook_url ?? null}
               instagramUrl={settings?.instagram_url ?? null}
               twitterUrl={settings?.twitter_url ?? null}
               youtubeUrl={settings?.youtube_url ?? null}
               tiktokUrl={settings?.tiktok_url ?? null}
             >
-            {children}
-          </ConditionalLayout>
-        </AgeGate>
+              {children}
+            </ConditionalLayout>
+          </AgeGate>
+        </LogoProvider>
         <Toaster richColors position="bottom-center" />
       </body>
     </html>

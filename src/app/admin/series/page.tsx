@@ -197,12 +197,7 @@ export default function AdminSeriesPage() {
 
         <Link
           href="/admin/series/new"
-          className="max-md:hidden flex items-center gap-2 px-4 h-10 rounded-full text-sm font-semibold shrink-0 transition-opacity hover:opacity-80"
-          style={{
-            background: 'var(--ryu-primary-soft)',
-            color: 'var(--ryu-primary-deep)',
-            border: '1.5px solid var(--ryu-border)',
-          }}
+          className="ryu-button max-md:hidden shrink-0 text-sm"
         >
           <Plus size={16} strokeWidth={2.5} />
           New Series
@@ -228,8 +223,7 @@ export default function AdminSeriesPage() {
           </p>
           <Link
             href="/admin/series/new"
-            className="flex items-center gap-2 px-4 py-2.5 max-md:min-h-11 rounded-lg text-sm font-semibold"
-            style={{ background: 'var(--ryu-primary)', color: 'var(--ryu-on-primary)', border: '1px solid var(--ryu-primary-deep)' }}
+            className="ryu-button text-sm"
           >
             <Plus size={15} strokeWidth={2.5} />
             Create first series

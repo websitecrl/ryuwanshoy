@@ -1,0 +1,105 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1000px;
+  color: var(--ryu-on-primary);
+  background:
+    radial-gradient(
+        color-mix(in srgb, var(--ryu-primary) 48%, transparent) 1.1px,
+        transparent 1.5px
+      )
+      0 0 / 8px 8px,
+    repeating-conic-gradient(from 5deg, var(--ryu-accent-deep) 0deg 10deg, transparent 10deg 20deg),
+    radial-gradient(var(--ryu-paper), var(--ryu-accent-deep) 92%);
+}
+
+.volume {
+  position: relative;
+  height: 77%;
+  max-height: min(25rem, 58vw);
+  aspect-ratio: 460 / 640;
+  transform: rotateZ(-9deg) rotateY(-21deg) rotateX(5deg);
+  transform-style: preserve-3d;
+  box-shadow: 15px 25px 22px -8px color-mix(in srgb, var(--ryu-shadow) 45%, transparent);
+}
+
+/* The page block is recessed slightly within the two covers. */
+.volume::before,
+.volume::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid;
+  border-radius: 4px 10px 10px 4px;
+  background: var(--ryu-primary);
+  transform: translateZ(-24px);
+}
+.volume::after {
+  inset: 3px 3px 3px auto;
+  width: 23px;
+  border-width: 1px;
+  border-radius: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ryu-page-edge-line) 0 1px,
+    var(--ryu-paper) 1px 3px
+  );
+  transform-origin: right;
+  transform: rotateY(-90deg);
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ryu-on-image);
+  border: 2px solid;
+  border-radius: 4px 10px 10px 4px;
+  transform: translateZ(1px);
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--ryu-primary) 0 3%,
+    color-mix(in srgb, var(--ryu-shadow) 42%, transparent) 3.5%,
+    transparent 5%,
+    color-mix(in srgb, var(--ryu-shadow) 22%, transparent) 6%,
+    transparent 9%
+  );
+  box-shadow: inset -2px 0 4px color-mix(in srgb, var(--ryu-shadow) 15%, transparent);
+}
+.cover img {
+  object-fit: contain;
+}
+
+.number {
+  position: absolute;
+  right: 6%;
+  bottom: 5%;
+  padding: 0.2em 0.65em;
+  border: 2px solid;
+  border-radius: 0.45em;
+  background: var(--ryu-accent-deep);
+  box-shadow: 2px 2px currentColor;
+  font-weight: 600;
+  font-size: clamp(0.75rem, 1.2vw, 1.1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage .volume {
+    transition: transform 400ms var(--ease-flow);
+  }
+  .stage:is(:hover, :focus-visible) .volume {
+    transform: translateY(-2%) rotateZ(-4deg) rotateY(-10deg) rotateX(2deg);
+  }
+}
+.stage:focus-visible {
+  outline-offset: -6px;
+}

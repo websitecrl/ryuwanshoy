@@ -41,12 +41,12 @@ export default function BookmarksNavLink({ allSeries, className = "" }: Props) {
   return (
     <Link
       href="/bookmarks"
-      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-200 outline-none ${className}`}
+      className={`flex min-h-10 items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-200 outline-none ${className}`}
       style={{
         fontFamily: "'Quicksand', system-ui, sans-serif",
         background: "color-mix(in srgb, var(--ryu-primary) 15%, transparent)",
         borderColor: "var(--ryu-primary)",
-        color: "var(--ryu-primary)",
+        color: "var(--ryu-primary-deep)",
       }}
     >
       <Bookmark size={13} fill="currentColor" strokeWidth={2} />
@@ -56,7 +56,7 @@ export default function BookmarksNavLink({ allSeries, className = "" }: Props) {
           className="flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold"
           style={{
             background: "var(--ryu-primary)",
-            color: "#fff",
+            color: "var(--ryu-on-primary)",
           }}
         >
           {count}

@@ -598,7 +598,7 @@ export default function PostModal({ post, onClose }: Props) {
               aria-label={liked ? 'Unlike this post' : 'Like this post'}
             >
               <span className={`rail-icon-bg${justLiked ? ' rail-icon-pop' : ''}`}>
-                <Heart size={22} fill={liked ? '#f43f5e' : 'none'} stroke={liked ? '#f43f5e' : '#fff'} strokeWidth={2} />
+                <Heart size={22} fill={liked ? 'var(--ryu-primary)' : 'none'} stroke={liked ? 'var(--ryu-primary)' : '#fff'} strokeWidth={2} />
                 {justLiked && (
                   <span className="like-particles" aria-hidden="true">
                     {Array.from({ length: 6 }).map((_, i) => (
@@ -764,7 +764,7 @@ export default function PostModal({ post, onClose }: Props) {
         .post-modal-stage {
           position: absolute;
           inset: 0;
-          background: #0d0d18;
+          background: var(--ryu-on-primary);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -827,7 +827,7 @@ export default function PostModal({ post, onClose }: Props) {
           width: 4px;
           height: 4px;
           border-radius: 50%;
-          background: #f43f5e;
+          background: var(--ryu-primary);
           transform: translate(-50%, -50%) rotate(var(--angle)) translateY(0) scale(1);
           opacity: 1;
           animation: like-particle-burst 400ms ease-out forwards;

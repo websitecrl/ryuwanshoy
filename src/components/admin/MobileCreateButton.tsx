@@ -19,14 +19,14 @@ export default function MobileCreateButton({ href, label }: { href: string; labe
       href={href}
       aria-label={label}
       title={label}
-      className="md:hidden fixed z-30 flex items-center justify-center w-14 h-14 rounded-full active:scale-95 transition-transform"
+      className="md:hidden fixed z-30 flex items-center justify-center w-14 h-14 rounded-full motion-safe:active:scale-95 transition-transform"
       style={{
         right: 'calc(16px + env(safe-area-inset-right))',
         bottom: 'calc(16px + env(safe-area-inset-bottom))',
         background: 'var(--ryu-primary)',
         color: 'var(--ryu-on-primary)',
-        border: '1px solid var(--ryu-primary-deep)',
-        boxShadow: '0 10px 24px -8px color-mix(in srgb, var(--ryu-shadow) 55%, transparent)',
+        border: '2px solid var(--ryu-on-primary)',
+        boxShadow: '3px 4px var(--ryu-on-primary)',
       }}
     >
       <Plus size={24} strokeWidth={2.5} aria-hidden="true" />

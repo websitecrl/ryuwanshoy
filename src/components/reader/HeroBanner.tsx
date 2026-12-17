@@ -3,181 +3,186 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Palette,
+  Star,
+  Sparkle,
+  Zap,
+  Pause,
+  Play,
+} from 'lucide-react'
 import { useMaxAge } from '@/hooks/useSavedAge'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { fitsAge } from '@/lib/age'
+import SiteLogo from '@/components/shared/SiteLogo'
+import styles from './ComicBook.module.css'
 
-type Series = { title: string; slug: string; min_age: number | null }
-type Chapter = { id: string; chapter_number: number }
 type HeroSlide = {
   id: string
   headline: string | null
   banner_image: string | null
-  is_visible: boolean | null
-  order_index: number
-  series: Series | null
-  chapter: Chapter | null
+  series: { title: string; slug: string; min_age: number | null } | null
+  chapter: { id: string; chapter_number: number } | null
 }
 
-export default function HeroBanner({ slides, siteName }: { slides: HeroSlide[]; siteName: string }) {
-  const [idx, setIdx] = useState(0)
-  // all ages -> saved age once read
-  const maxAge = useMaxAge()
+type Release = {
+  id: string
+  title: string | null
+  chapter_number: number
+  series: { title: string; slug: string; cover_image: string | null } | null
+}
 
-  const visibleSlides = slides.filter(s => {
-    return fitsAge(s.series?.min_age, maxAge)
-  })
+type Props = { slides: HeroSlide[]; siteName: string; latest?: Release }
 
-  useEffect(() => {
-    if (visibleSlides.length <= 1) return
-    const t = setInterval(() => setIdx(i => (i + 1) % visibleSlides.length), 6500)
-    return () => clearInterval(t)
-  }, [visibleSlides.length])  
-
-  if (visibleSlides.length === 0) {
-    return (
-      <div style={{
-        height: 470, background: '#0d0d18', borderRadius: 12,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
-        <div className="text-center" style={{ color: '#fff' }}>
-          <h1
-            className="font-comic"
-            style={{ fontFamily: 'var(--font-bangers), cursive', fontSize: 42, letterSpacing: '0.04em' }}
-          >
-            {siteName}
-          </h1>
-          <p className="font-reader" style={{ marginTop: 8, opacity: 0.6, fontSize: 13 }}>
-            Original comics and art.
-          </p>
-          <Link
-            href="/comics"
-            className="font-comic inline-flex items-center gap-2"
-            style={{
-              marginTop: 20, height: 36, padding: '0 20px',
-              background: '#4D2C7B', color: '#fff',
-              border: '2.5px solid #1E1E1E', borderRadius: 8,
-              fontSize: 14, letterSpacing: '0.06em', textTransform: 'uppercase',
-              boxShadow: '4px 4px 0 #1E1E1E',
-            }}
-          >
-            Browse Comics
-          </Link>
+function ComicBook({ release, href }: { release: Release; href: string }) {
+  const cover = release.series?.cover_image
+  const [failed, setFailed] = useState(false)
+  return (
+    <Link
+      className={styles.stage}
+      href={href}
+      aria-label={`Read ${release.series?.title}, chapter ${release.chapter_number}`}
+    >
+      <Sparkle className="absolute left-[12%] top-[30%] size-[10%]" fill="var(--ryu-paper)" />
+      <Sparkle className="absolute right-[13%] bottom-[24%] size-[8%]" fill="var(--ryu-paper)" />
+      <Zap
+        className="absolute right-[14%] top-[15%] size-[13%] rotate-12"
+        fill="var(--ryu-primary)"
+      />
+      <div className={styles.volume}>
+        <div className={styles.cover}>
+          {cover && !failed ? (
+            <Image src={cover} fill priority alt="" onError={() => setFailed(true)} />
+          ) : (
+            <SiteLogo className="aspect-square w-2/3" />
+          )}
+          <span className={styles.number}>Ch. {release.chapter_number}</span>
         </div>
       </div>
-    )
-  }
+    </Link>
+  )
+}
 
-  const slide = visibleSlides[idx]
-  if (!slide) return null
+export default function HeroBanner({ slides, siteName, latest }: Props) {
+  const [idx, setIdx] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const reducedMotion = useReducedMotion()
+  const maxAge = useMaxAge()
+  const visibleSlides = slides.filter((s) => fitsAge(s.series?.min_age, maxAge))
+  const count = visibleSlides.length + (latest ? 1 : 0)
+  const current = count ? idx % count : 0
+  const release = current === 0 ? latest : undefined
+  const slide = release ? undefined : visibleSlides[latest ? current - 1 : current]
+
+  useEffect(() => {
+    if (count <= 1 || paused || hovered || reducedMotion) return
+    const timer = setInterval(() => setIdx((i) => (i + 1) % count), 6500)
+    return () => clearInterval(timer)
+  }, [count, paused, hovered, reducedMotion])
+
+  const series = release?.series ?? slide?.series
+  const chapter = release ?? slide?.chapter
+  const href = series
+    ? `/comics/${series.slug}${chapter ? '/' + chapter.chapter_number : ''}`
+    : '/comics'
+  const headline = release?.title ?? slide?.headline
 
   return (
-    <div style={{
-      position: 'relative', height: 470, overflow: 'hidden',
-      background: '#0d0d18', borderRadius: 12,
-    }}>
-      {visibleSlides.map((s, i) => {
-        const slideHref =
-          s.series && s.chapter
-            ? `/comics/${s.series.slug}/${s.chapter.chapter_number}`
-            : s.series ? `/comics/${s.series.slug}` : '/comics'
-
-        return (
-          <div
-            key={s.id}
-            style={{
-              position: 'absolute', inset: 0,
-              opacity: i === idx ? 1 : 0,
-              transition: 'opacity 0.5s ease',
-              display: 'flex', alignItems: 'flex-end',
-              padding: '32px 36px', color: '#fff',
-            }}
-          >
-            {s.banner_image && (
-              <Image
-                src={s.banner_image}
-                alt={s.headline ?? 'Hero banner'}
-                fill
-                className="object-contain"
-                priority={i === 0}
-              />
-            )}
-
-            <div style={{
-              position: 'absolute', inset: 0,
-              background: 'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0) 100%)',
-            }} />
-
-            <div style={{ position: 'relative', zIndex: 2, maxWidth: 620 }}>
-              <div className="flex items-center gap-2" style={{ marginBottom: 12 }}>
-                <span
-                  className="font-comic"
-                  style={{
-                    background: 'var(--ryu-primary)', color: '#fff',
-                    fontSize: 11, padding: '3px 10px', borderRadius: 99,
-                    letterSpacing: '0.08em', textTransform: 'uppercase',
-                  }}
-                >
-                  {s.series ? 'NEW' : 'FEATURED'}
-                </span>
-              </div>
-
-              {s.headline && (
-                <h2
-                  className="font-comic"
-                  style={{
-                    fontFamily: 'var(--font-bangers), cursive',
-                    fontSize: 30, letterSpacing: '0.04em',
-                    color: '#fff', lineHeight: 1.15, marginBottom: 10,
-                  }}
-                >
-                  {s.series?.title && (
-                    <>{s.series.title} <span style={{ color: 'var(--ryu-primary)' }}>·</span>{' '}</>
-                  )}
-                  <span style={{ color: 'var(--ryu-primary)' }}>
-                    {s.headline.includes('—') ? (s.headline.split('—')[1] ?? s.headline).trim() : s.headline}
-                  </span>
-                </h2>
-              )}
-
-              {s.series && (
-                <div className="flex items-center gap-3" style={{ marginTop: 4 }}>
-                  <Link
-                    href={slideHref}
-                    className="font-comic inline-flex items-center gap-2"
-                    style={{
-                      height: 36, padding: '0 18px',
-                      background: '#4D2C7B', color: '#fff',
-                      border: '2.5px solid #1E1E1E', borderRadius: 8,
-                      fontSize: 14, letterSpacing: '0.06em', textTransform: 'uppercase',
-                      boxShadow: '4px 4px 0 #1E1E1E',
-                    }}
-                  >
-                    {s.chapter ? 'Read Now' : 'View Series'}
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        )
-      })}
-
-      {visibleSlides.length > 1 && (
-        <div className="absolute flex gap-2" style={{ bottom: 16, right: 24, zIndex: 3 }}>
-          {visibleSlides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setIdx(i)}
-              aria-label={`Slide ${i + 1}`}
-              style={{
-                width: 24, height: 3, borderRadius: 2,
-                border: 'none', padding: 0, cursor: 'pointer',
-                background: i === idx ? 'var(--ryu-primary)' : 'rgba(255,255,255,0.25)',
-                transition: 'background .2s',
-              }}
-            />
-          ))}
+    <section
+      aria-label="Featured comics"
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setHovered(true)
+      }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(event) => {
+        if (event.target.matches(':focus-visible')) setPaused(true)
+      }}
+      className="ryu-panel relative grid overflow-hidden md:grid-cols-2"
+    >
+      <div className="flex min-w-0 flex-col items-center justify-center gap-4 p-5 pb-7 text-center sm:gap-5 md:items-start md:p-[clamp(1.75rem,4vw,4rem)] md:text-left">
+        <span className="flex -rotate-2 items-center gap-2 rounded-lg bg-ryu-on-primary px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-ryu-accent-deep">
+          <Star size={14} fill="currentColor" />
+          {release ? 'Latest release' : slide ? 'Featured' : 'Original comics & art'}
+        </span>
+        <h1 className="font-comic max-w-full text-[clamp(2.25rem,5.5vw,5.5rem)] leading-none tracking-tight [overflow-wrap:anywhere] [text-shadow:2px_3px_var(--ryu-primary)]">
+          {series?.title || headline || siteName}
+        </h1>
+        {series && (chapter || headline) && (
+          <p className="max-w-full text-lg text-ryu-text-2 wrap-anywhere sm:text-xl">
+            {chapter && <strong>Chapter {chapter.chapter_number}</strong>}
+            {chapter && headline && ' · '}
+            {headline}
+          </p>
+        )}
+        <div className="mt-1 flex flex-wrap max-sm:[&>a]:w-full justify-center gap-3 text-sm sm:gap-4 sm:text-base md:justify-start">
+          <Link href={href} className="ryu-button group">
+            <BookOpen size={18} />
+            {series ? (chapter ? 'Read now' : 'View series') : 'Browse comics'}
+            <ArrowRight size={17} className="motion-safe:group-hover:translate-x-1" />
+          </Link>
+          {release && series && (
+            <Link href={`/comics/${series.slug}`} className="ryu-button ryu-button--yellow">
+              View series
+            </Link>
+          )}
+          {!slide && !release && (
+            <Link href="/posts" className="ryu-button ryu-button--yellow">
+              <Palette size={18} /> Illustrations
+            </Link>
+          )}
         </div>
-      )}
-    </div>
+        {count > 1 && (
+          <div className="flex items-center gap-3 text-sm font-semibold tabular-nums">
+            <button
+              className="ryu-button ryu-button--paper"
+              aria-label="Previous slide"
+              onClick={() => setIdx((current + count - 1) % count)}
+            >
+              <ChevronLeft size={17} />
+            </button>
+            <span aria-live="polite">
+              {current + 1} / {count}
+            </span>
+            <button
+              className="ryu-button ryu-button--paper"
+              aria-label="Next slide"
+              onClick={() => setIdx((current + 1) % count)}
+            >
+              <ChevronRight size={17} />
+            </button>
+            {!reducedMotion && (
+              <button
+                className="grid size-11 place-items-center rounded-full hover:bg-ryu-primary-soft"
+                onClick={() => setPaused((p) => !p)}
+                aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
+              >
+                {paused ? <Play size={16} /> : <Pause size={16} />}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="ryu-burst relative order-first flex h-[clamp(14rem,55vw,19rem)] items-center justify-center overflow-hidden border-b-2 border-ryu-ink md:order-last md:h-auto md:min-h-[clamp(19rem,29vw,28rem)] md:border-b-0 md:border-l-2">
+        {release ? (
+          <ComicBook release={release} href={href} key={release.id} />
+        ) : slide?.banner_image ? (
+          <Image
+            key={slide.id}
+            src={slide.banner_image}
+            alt={slide.headline ?? series?.title ?? ''}
+            fill
+            priority
+            className="motion-fade bg-ryu-on-primary object-contain"
+          />
+        ) : (
+          <SiteLogo className="size-36 -rotate-6 shadow-[4px_5px_var(--ryu-on-primary)]" />
+        )}
+      </div>
+    </section>
   )
 }

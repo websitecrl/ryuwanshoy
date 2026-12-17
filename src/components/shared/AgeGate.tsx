@@ -4,28 +4,14 @@ import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { saveAge, useSavedAge } from '@/hooks/useSavedAge'
 
+import { ArrowRight, Check, LockKeyhole } from 'lucide-react'
+import SiteLogo from './SiteLogo'
+import MovingBackdrop from './MovingBackdrop'
+
 const TIERS = [
-  {
-    value: 13,
-    num: '13',
-    label: '& BELOW',
-    sub: 'All-ages & younger',
-    bg: 'var(--ryu-success, #3B7A2E)',
-  },
-  {
-    value: 16,
-    num: '16–17',
-    label: 'TEEN',
-    sub: 'Mild themes okay',
-    bg: 'var(--ryu-primary-deep)',
-  },
-  {
-    value: 18,
-    num: '18',
-    label: '& ABOVE',
-    sub: 'Mature unlocked',
-    bg: 'var(--destructive)',
-  },
+  { value: 13, num: '13', label: '& below' },
+  { value: 16, num: '16–17', label: 'Teen' },
+  { value: 18, num: '18', label: '& above' },
 ]
 
 // page always renders (SEO, previews) -> gate overlay decided in the browser
@@ -49,7 +35,10 @@ export default function AgeGate({ children }: { children: React.ReactNode }) {
   )
 }
 
-function AgeGateDialog({ selected, onSelect: setSelected }: {
+function AgeGateDialog({
+  selected,
+  onSelect: setSelected,
+}: {
   selected: number | null
   onSelect: (age: number) => void
 }) {
@@ -60,140 +49,61 @@ function AgeGateDialog({ selected, onSelect: setSelected }: {
 
   return (
     <div
-      className="age-gate"
+      className="age-gate fixed inset-0 z-[9999] isolate flex overflow-y-auto bg-ryu-surface-2 px-5 pt-16 pb-8 motion-reduce:pt-8"
       role="dialog"
       aria-modal="true"
       aria-labelledby="age-gate-title"
-      style={{
-        position: 'fixed', inset: 0, zIndex: 9999,
-        background: 'var(--ryu-overlay)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '1.5rem',
-      }}
+      aria-describedby="age-hint"
     >
-      <div style={{
-        background: 'var(--ryu-surface-1)',
-        borderRadius: 20,
-        border: '3px solid var(--ryu-ink)',
-        boxShadow: '8px 8px 0 var(--ryu-ink)',
-        padding: '2.5rem 2rem 2rem',
-        maxWidth: 480, width: '100%',
-        textAlign: 'center',
-      }}>
-
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-          <div style={{
-            width: 72, height: 72, borderRadius: '50%',
-            background: 'var(--destructive)',
-            border: '3px solid var(--ryu-ink)',
-            boxShadow: '4px 4px 0 var(--ryu-ink)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <span style={{
-              fontFamily: 'var(--font-fredoka), sans-serif',
-              fontWeight: 700,
-              fontSize: 22,
-              letterSpacing: '0.01em',
-              color: 'var(--ryu-surface-1)',
-            }}>
-              18+
-            </span>
+      <MovingBackdrop />
+      <div className="ryu-panel m-auto w-full max-w-[510px] overflow-hidden text-center">
+        <div className="ryu-burst flex justify-center border-b-2 border-ryu-ink py-5">
+          <SiteLogo className="size-[clamp(5rem,14dvh,8rem)] -rotate-6 shadow-[4px_5px_var(--ryu-on-primary)]" />
+        </div>
+        <div className="px-4 py-6 sm:p-8">
+          <h2
+            className="font-comic text-[clamp(1.65rem,6vw,2.25rem)] leading-tight"
+            id="age-gate-title"
+          >
+            How old are you?
+          </h2>
+          <p id="age-hint" className="mt-2 text-ryu-text-2 text-sm sm:text-base">
+            Choose your age group to see comics that fit your age.
+          </p>
+          <div className="my-6 grid grid-cols-3 gap-2 sm:gap-4">
+            {TIERS.map((tier) => (
+              <button
+                type="button"
+                key={tier.value}
+                aria-pressed={selected === tier.value}
+                onClick={() => setSelected(tier.value)}
+                className="relative flex flex-col items-center justify-center gap-1 rounded-2xl border-2 border-ryu-ink bg-ryu-surface-2 py-5 shadow-[2px_3px_var(--ryu-ink)] hover:bg-ryu-primary-soft aria-pressed:border-ryu-on-accent aria-pressed:bg-ryu-accent-deep aria-pressed:text-ryu-on-accent aria-pressed:shadow-none motion-safe:active:translate-y-0.5"
+              >
+                {selected === tier.value && (
+                  <Check
+                    size={21}
+                    strokeWidth={3}
+                    className="absolute -right-1.5 -top-1.5 rounded-full bg-ryu-on-accent p-1 text-ryu-accent-deep"
+                  />
+                )}
+                <span className="font-comic text-[clamp(1.25rem,6vw,2rem)] leading-none">
+                  {tier.num}
+                </span>
+                <span className="text-xs font-medium sm:text-sm">{tier.label}</span>
+              </button>
+            ))}
           </div>
+          <button
+            className="ryu-button w-full min-h-12 text-lg"
+            onClick={confirm}
+            disabled={selected === null}
+          >
+            Continue <ArrowRight size={19} />
+          </button>
+          <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-ryu-text-2">
+            <LockKeyhole size={13} /> Your choice is saved on this device.
+          </p>
         </div>
-
-        {/* h2: the page h1 stays its title */}
-        <h2 id="age-gate-title" style={{
-          fontFamily: "var(--font-fredoka), sans-serif",
-          fontWeight: 600,
-          fontSize: 36, letterSpacing: '0.02em',
-          color: 'var(--ryu-text)', margin: '0 0 10px',
-        }}>
-          HOW OLD ARE YOU?
-        </h2>
-        <p style={{
-          fontSize: 14, color: 'var(--ryu-text-2)', lineHeight: 1.6,
-          margin: '0 0 24px',
-          fontFamily: "var(--font-fredoka), sans-serif",
-        }}>
-          We'll show you comics that fit your age. Pick the band<br />
-          that's true for you. You'll only be asked once.
-        </p>
-
-        <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
-          {TIERS.map(tier => (
-            <button
-              key={tier.value}
-              onClick={() => setSelected(tier.value)}
-              style={{
-                flex: 1, padding: '16px 8px',
-                borderRadius: 12,
-                border: `3px solid var(--ryu-ink)`,
-                background: tier.bg,
-                boxShadow: selected === tier.value
-                  ? '0 0 0 3px var(--ryu-surface-1), 0 0 0 6px var(--ryu-text)'
-                  : '4px 4px 0 var(--ryu-ink)',
-                cursor: 'pointer',
-                transition: 'box-shadow 0.15s, transform 0.1s',
-                transform: selected === tier.value ? 'translate(2px, 2px)' : 'none',
-              }}
-            >
-              <span style={{
-                fontFamily: "var(--font-fredoka), sans-serif",
-                fontWeight: 600,
-                fontSize: 32, letterSpacing: '0.01em',
-                color: 'var(--ryu-surface-1)', display: 'block', lineHeight: 1,
-              }}>
-                {tier.num}
-              </span>
-              <span style={{
-                fontFamily: "var(--font-fredoka), sans-serif",
-                fontWeight: 600,
-                fontSize: 13, letterSpacing: '0.04em',
-                color: 'var(--ryu-surface-1)', display: 'block',
-                marginBottom: 4, opacity: 0.9,
-              }}>
-                {tier.label}
-              </span>
-              <span style={{
-                fontFamily: "var(--font-fredoka), sans-serif",
-                fontSize: 11, color: 'var(--ryu-surface-1)',
-                display: 'block', lineHeight: 1.4, opacity: 0.85,
-              }}>
-                {tier.sub}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <button
-          onClick={confirm}
-          disabled={selected === null}
-          style={{
-            width: '100%', padding: '14px',
-            borderRadius: 10,
-            border: '3px solid var(--ryu-ink)',
-            background: selected !== null
-              ? TIERS.find(t => t.value === selected)?.bg ?? 'var(--ryu-primary)'
-              : 'var(--ryu-text-3)',
-            boxShadow: selected !== null ? '4px 4px 0 var(--ryu-ink)' : 'none',
-            color: 'var(--ryu-surface-1)',
-            fontFamily: "var(--font-fredoka), sans-serif",
-            fontWeight: 600,
-            fontSize: 18, letterSpacing: '0.04em',
-            cursor: selected === null ? 'not-allowed' : 'pointer',
-            transition: 'background 0.2s, box-shadow 0.2s',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-          }}
-        >
-          PICK YOUR AGE →
-        </button>
-
-        <p style={{
-          fontSize: 11, color: 'var(--ryu-text-3)', margin: '14px 0 0',
-          fontFamily: "var(--font-fredoka), sans-serif",
-        }}>
-          Self-reported · remembered on this device · asked only once
-        </p>
       </div>
     </div>
   )

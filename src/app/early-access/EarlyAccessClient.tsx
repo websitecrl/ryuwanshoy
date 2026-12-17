@@ -34,7 +34,7 @@ function LockBadge() {
 function SuccessView({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-center gap-6 py-8 text-center">
-      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-4xl dark:bg-green-900/30">
+      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-ryu-primary-soft text-4xl">
         🎉
       </div>
 
@@ -56,7 +56,7 @@ function SuccessView({ message }: { message: string }) {
 function DuplicateView() {
   return (
     <div className="flex flex-col items-center gap-6 py-8 text-center">
-      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-100 text-4xl dark:bg-blue-900/30">
+      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-ryu-primary-soft text-4xl">
         ✨
       </div>
 
