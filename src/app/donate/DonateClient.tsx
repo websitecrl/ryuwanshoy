@@ -17,10 +17,6 @@ const FAQ_ITEMS = [
     a: "Nope, never. Everything here is free, full resolution, no paywall, no ads. Supporting is just for folks who want to leave something in the tip jar. That's really all it is.",
   },
   {
-    q: 'Can I support Ryu monthly?',
-    a: 'Monthly memberships aren’t available yet.',
-  },
-  {
     q: 'Where does the money actually go?',
     a: 'Mostly software (Clip Studio, hosting, Cloudflare), printing for conventions, and buying myself one extra evening a week to draw instead of taking on freelance work. That covers it.',
   },
