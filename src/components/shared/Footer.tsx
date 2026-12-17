@@ -17,6 +17,7 @@ const footerLinks = [
   { label: 'Home',          href: '/' },
   { label: 'Comics',        href: '/comics' },
   { label: 'Illustrations', href: '/posts' },
+  { label: 'Install',       href: '/install' },
   { label: 'Support',       href: '/donate' },
 ]
 

@@ -160,35 +160,17 @@ export default function AdminSeriesPage() {
           </div>
 
           {(['all', 'ongoing', 'completed', 'hiatus'] as const)
-              .filter(s => s === 'all' || counts[s] > 0)
+              .filter(s => s === 'all' || s === statusFilter || counts[s] > 0)
               .map(status => (
                 <button
                   key={status}
+                  type="button"
                   onClick={() => setStatus(status)}
-                  className="flex items-center gap-2 px-4 h-10 max-md:h-11 rounded-full text-sm font-semibold transition-colors capitalize"
-                  style={
-                    statusFilter === status
-                      ? {
-                          background: 'var(--ryu-primary)',
-                          color: 'var(--ryu-on-primary)',
-                          border: '1.5px solid var(--ryu-primary-deep)',
-                        }
-                      : {
-                          background: 'var(--ryu-surface-1)',
-                          color: 'var(--ryu-text-2)',
-                          border: '1.5px solid var(--ryu-border)',
-                        }
-                  }
+                  aria-pressed={statusFilter === status}
+                  className="series-filter flex items-center gap-2 px-4 h-10 max-md:h-11 rounded-full text-sm font-semibold"
                 >
-                  {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
-                  <span
-                    className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold"
-                    style={
-                      statusFilter === status
-                        ? { background: 'color-mix(in srgb, var(--ryu-on-image) 25%, transparent)', color: 'var(--ryu-on-image)' }
-                        : { background: 'var(--ryu-surface-3)', color: 'var(--ryu-text-2)' }
-                    }
-                  >
+                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                  <span className="inline-flex items-center justify-center min-w-5 px-1 h-5 rounded-full text-[11px] font-bold">
                     {counts[status]}
                   </span>
                 </button>

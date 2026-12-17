@@ -159,7 +159,7 @@
   --muted-foreground: #78716C;
   --accent: var(--ryu-primary-soft);
   --accent-foreground: var(--ryu-primary-deep);
-  --destructive: #AC3600;
+  --destructive: #C5222D;
   --border: #FED7AA;
   --input: #FFF7ED;
   --ring: var(--ryu-primary);
@@ -236,7 +236,7 @@
   --muted-foreground: #BFB1A0;
   --accent: var(--ryu-primary-soft);
   --accent-foreground: var(--ryu-primary-deep);
-  --destructive: #FF9757;
+  --destructive: #FF787F;
   --border: #3D2F22;
   --input: #2A2521;
   --ring: var(--ryu-primary);
@@ -559,9 +559,45 @@ html[data-reader-age="16"] .age-restricted[data-min-age="18"] > .age-restricted-
 .admin-root .stack-table tbody tr:hover {
   background-color: var(--ryu-primary-soft);
 }
-.admin-root .stack-actions :is(button, a):hover {
+.admin-root .stack-actions :is(button, a):not(.delete-trigger):hover {
   box-shadow: 0 0 0 2px var(--ryu-primary);
 }
+/* Switch both labels and their counts in one paint, including on rapid taps. */
+.admin-root .series-filter, .admin-root .series-filter span {
+  transition: none;
+}
+.admin-root .series-filter {
+  background: var(--ryu-surface-1);
+  border: 1.5px solid var(--ryu-border);
+  color: var(--ryu-text-2);
+}
+.admin-root .series-filter:hover { border-color: var(--ryu-primary); }
+.admin-root .series-filter[aria-pressed="true"] {
+  background: var(--ryu-primary);
+  border-color: var(--ryu-primary-deep);
+  color: var(--ryu-on-primary);
+}
+.series-filter span { background: var(--ryu-surface-3); }
+.series-filter[aria-pressed="true"] span {
+  background: var(--ryu-on-primary);
+  color: var(--ryu-paper);
+}
+
+.admin-root .admin-sidebar { width: var(--admin-sidebar-width); }
+.admin-root .editor-actions {
+  position: fixed;
+  inset: auto 0 0 var(--admin-sidebar-width);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: var(--background);
+  border-top: 1px solid var(--ryu-border);
+}
+/* A transformed ancestor would briefly move fixed bars into the editor. */
+.admin-root .animate-page-in:has(.editor-actions) { animation-name: ryu-fade-in; }
 .admin-root .action-bar {
   box-shadow: 0 -6px 20px color-mix(in srgb, var(--ryu-ink) 6%, transparent);
 }
@@ -575,7 +611,7 @@ html[data-reader-age="16"] .age-restricted[data-min-age="18"] > .age-restricted-
    that is the only reason !important appears here. */
 
 /* height of the phone top bar; 0 on desktop, where there is none */
-.admin-root { --admin-topbar-h: 0px; }
+.admin-root { --admin-topbar-h: 0px; --admin-sidebar-width: 16rem; }
 
 .studio-field {
   display: flex;
@@ -608,10 +644,6 @@ html[data-reader-age="16"] .age-restricted[data-min-age="18"] > .age-restricted-
 @media (prefers-reduced-motion: reduce) {
   .animate-page-in { animation: none; }
 }
-
-/* Wizard step 3, flip preview: height of one page (its width is 0.8108 of it).
-   This is the value the component had inline; phones cap it further below. */
-.flip-book { --flip-page-h: clamp(260px, calc(100dvh - 440px), 518px); }
 
 @media (width < 48rem) {
   .admin-root {
@@ -736,6 +768,7 @@ html[data-reader-age="16"] .age-restricted[data-min-age="18"] > .age-restricted-
                            or:  [link][button] / [button]
      and the main action ends up on the bottom row, full width when alone. */
   .admin-root .action-bar {
+    left: 0;
     flex-wrap: wrap;
     gap: 8px !important;
     padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) !important;
@@ -770,12 +803,6 @@ html[data-reader-age="16"] .age-restricted[data-min-age="18"] > .age-restricted-
     justify-content: center;
   }
 
-  /* Flip preview: two pages and the 8px spine have to fit across the screen.
-     92px = page padding (32) + card padding (32) + preview padding (16) + spine
-     (8) + 4 spare; 1.6216 = 2 pages x 0.8108 width-to-height. */
-  .admin-root .flip-book {
-    --flip-page-h: min(clamp(260px, calc(100dvh - 440px), 518px), calc((100vw - 92px) / 1.6216));
-  }
 }
 
 @media (width < 48rem) and (prefers-reduced-motion: reduce) {

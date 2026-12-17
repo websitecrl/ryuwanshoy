@@ -269,12 +269,7 @@ export default function EditSeriesPage() {
           </div>
         </div>
 
-        <div className="action-bar" style={{
-          position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 10,
-          background: 'linear-gradient(to top, var(--ryu-bg, var(--background)) 80%, transparent)',
-          padding: '16px 32px',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
-        }}>
+        <div className="action-bar editor-actions">
           <Link href="/admin/series" aria-label="Cancel" className="action-icon" style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ryu-danger)', textDecoration: 'none' }}><X size={18} className="md:hidden" aria-hidden="true" /><span className="max-md:hidden">Cancel</span></Link>
           <div style={{ display: 'flex', gap: 10 }}>
             <Link href={`/admin/chapters/new?series_id=${id}`} aria-label="Add chapter" className="action-icon"

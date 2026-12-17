@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Eye, EyeOff, ArrowRight, AtSign, Lock, ArrowLeft, LoaderCircle } from 'lucide-react'
 import Link from 'next/link'
 import MovingBackdrop from '@/components/shared/MovingBackdrop'
+import Wordmark from '@/components/shared/Wordmark'
 import SiteLogo from '@/components/shared/SiteLogo'
 import ThemeToggle from '@/components/shared/ThemeToggle'
 
@@ -62,7 +63,7 @@ export default function AdminLoginPage() {
           <div className="mb-6 flex items-center justify-between">
             <span className="flex items-center gap-2 text-sm font-semibold">
               <SiteLogo className="size-10" />
-              Ryuwanshoy
+              <Wordmark className="w-32 sm:w-40" />
             </span>
             <ThemeToggle className="h-11" />
           </div>

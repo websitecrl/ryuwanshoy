@@ -422,7 +422,6 @@ export default function NewChapterPage() {
                 <span className="font-mono-ryu" style={{ fontSize: 10, color: 'var(--ryu-primary-deep)', fontWeight: 600 }}>02</span>
                 <span className="font-heading" style={{ fontSize: 15, fontWeight: 600, color: 'var(--ryu-text)' }}>Pages</span>
               </div>
-              <span className="font-mono-ryu text-[10px] px-2 py-0.5 rounded-full" style={{ background: 'var(--ryu-accent)', color: 'var(--ryu-on-accent)' }}>Required</span>
             </div>
             <div style={{ padding: 16 }}>
               <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFileChange} />
@@ -472,7 +471,7 @@ export default function NewChapterPage() {
 
       </div>
 
-      <div className="action-bar" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 10, background: 'linear-gradient(to top, var(--background) 60%, transparent)', padding: '20px 32px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div className="action-bar editor-actions">
        <button
           disabled={submitting}
           onClick={() => router.push('/admin/series')}

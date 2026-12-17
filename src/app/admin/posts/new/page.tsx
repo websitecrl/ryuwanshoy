@@ -332,12 +332,7 @@ export default function NewPostPage() {
 
       </div>
 
-      <div className="action-bar" style={{
-        position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 10,
-        background: 'linear-gradient(to top, var(--background) 60%, transparent)',
-        padding: '20px 32px 16px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      }}>
+      <div className="action-bar editor-actions">
         <Link href="/admin/posts" aria-label="Discard" className="action-icon"
           style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ryu-danger)', textDecoration: 'none' }}>
           <Trash2 size={18} className="md:hidden" aria-hidden="true" /><span className="max-md:hidden">Discard</span>

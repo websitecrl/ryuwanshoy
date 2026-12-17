@@ -1,5 +1,7 @@
 'use client'
 
+import Wordmark from '@/components/shared/Wordmark'
+
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
@@ -163,7 +165,7 @@ useEffect(() => {
         className="font-heading font-bold text-base tracking-tight truncate"
         style={{ color: 'var(--ryu-text)' }}
       >
-        {siteTitle || 'Admin'}
+        <Wordmark title={siteTitle} className="w-36" />
       </span>
       {draftCount > 0 && (
         <Link
@@ -189,7 +191,7 @@ useEffect(() => {
       data-open={drawerOpen}
       // a tap on any link closes the drawer, including the link to the current page
       onClick={e => { if ((e.target as HTMLElement).closest('a')) setOpenedOn(null) }}
-      className="admin-sidebar w-64 shrink-0 flex flex-col sticky top-0 h-screen overflow-y-auto outline-none"
+      className="admin-sidebar shrink-0 flex flex-col sticky top-0 h-screen overflow-y-auto outline-none"
       style={{
         background: 'var(--ryu-sidebar)',
         borderRight: '2px solid var(--ryu-ink)',
@@ -220,7 +222,7 @@ useEffect(() => {
             className="font-heading font-bold text-lg leading-none tracking-tight truncate"
             style={{ color: 'var(--ryu-text)' }}
           >
-            {siteTitle}
+            <Wordmark title={siteTitle} className="w-36" />
           </div>
           <div
             className="font-mono-ryu text-[10px] tracking-widest uppercase mt-1"

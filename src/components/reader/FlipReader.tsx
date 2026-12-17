@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   FLIP_MS,
   FlipProgress,
@@ -59,15 +60,13 @@ const shadeStyle = {
   pointerEvents: 'none',
 } as const
 
-export default function FlipReader({
-  pages,
-  nextHref,
-  uiVisible,
-  onToggleUI,
-  currentPage,
-  onPageChange,
-}: FlipReaderProps) {
-  const { isMobile, bookDims } = useBookDims()
+type PreviewProps = { preview: true; pages: FlipReaderProps['pages'] }
+
+export default function FlipReader(props: (FlipReaderProps & { preview?: false }) | PreviewProps) {
+  const { pages, preview = false } = props
+  const currentPage = props.preview ? 1 : props.currentPage
+  const onPageChange = props.preview ? undefined : props.onPageChange
+  const { container, isMobile, bookDims } = useBookDims(preview)
   const { width: W, height: H } = bookDims
   const bookWidth = isMobile ? W : W * 2
 
@@ -110,7 +109,7 @@ export default function FlipReader({
     const target = views[to]
     if (!target) return
     setAnchor(target.slots.find(isPage)?.position ?? 1)
-    onPageChange(viewInfo(target, items.length).last)
+    onPageChange?.(viewInfo(target, items.length).last)
   }, [views, items.length, onPageChange])
 
   const goNext = useCallback(() => {
@@ -127,12 +126,13 @@ export default function FlipReader({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (preview && (!container.current?.contains(e.target as Node) || e.key === ' ')) return
       if (e.key === 'ArrowRight' || e.key === ' ') { goNext(); e.preventDefault() }
       if (e.key === 'ArrowLeft')                    { goPrev(); e.preventDefault() }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [goNext, goPrev])
+  }, [goNext, goPrev, preview, container])
 
   useLayoutEffect(() => {
     if (!turn) return
@@ -319,11 +319,16 @@ export default function FlipReader({
 
   return (
     <div
-      className="relative flex items-center justify-center select-none overflow-hidden bg-background"
-      style={{ minHeight: 'calc(100vh - 48px)' }}
-      onClick={onToggleUI}
+      ref={container}
+      role={preview ? 'group' : undefined}
+      aria-label={preview ? 'Flip preview. Use the left and right arrow keys to turn pages.' : undefined}
+      tabIndex={preview ? 0 : undefined}
+      className={`relative flex items-center justify-center select-none overflow-hidden bg-background ${
+        preview ? 'flex-col gap-4 rounded-xl py-4' : 'min-h-[calc(100vh-48px)]'
+      }`}
+      onClick={props.preview ? undefined : props.onToggleUI}
     >
-      <PrevArrow disabled={atStart} isMobile={isMobile} onPrev={goPrev} />
+      {!preview && <PrevArrow disabled={atStart} isMobile={isMobile} onPrev={goPrev} />}
 
       <div
         data-flip-book
@@ -409,9 +414,24 @@ export default function FlipReader({
         )}
       </div>
 
-      <NextArrow atEnd={atEnd} nextHref={nextHref} isMobile={isMobile} onNext={goNext} />
-
-      <FlipProgress uiVisible={uiVisible} first={info.first} last={info.last} total={pages.length} />
+      {props.preview ? (
+        <div className="flex items-center gap-3 text-sm">
+          <button type="button" aria-label="Previous page" className="ryu-button ryu-button--paper" disabled={atStart} onClick={goPrev}>
+            <ChevronLeft size={18} />
+          </button>
+          <span aria-live="polite" className="min-w-20 text-center tabular-nums">
+            {info.first === info.last ? info.first : `${info.first}–${info.last}`} / {pages.length}
+          </span>
+          <button type="button" aria-label="Next page" className="ryu-button" disabled={atEnd} onClick={goNext}>
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      ) : (
+        <>
+          <NextArrow atEnd={atEnd} nextHref={props.nextHref} isMobile={isMobile} onNext={goNext} />
+          <FlipProgress uiVisible={props.uiVisible} first={info.first} last={info.last} total={pages.length} />
+        </>
+      )}
     </div>
   )
 }

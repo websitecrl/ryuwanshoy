@@ -239,7 +239,7 @@ function CommentRow({
                     type="button"
                     onClick={() => onDelete(comment.id)}
                     className="flex items-center gap-1 text-[10px] comment-action-btn"
-                    style={{ color: 'var(--ryu-text-muted)', background: 'none', border: 'none' }}
+                    style={{ color: 'var(--ryu-danger)', background: 'none', border: 'none' }}
                   >
                     <Trash2 size={10} /> Delete
                   </button>

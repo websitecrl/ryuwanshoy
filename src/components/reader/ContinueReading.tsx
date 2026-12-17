@@ -96,7 +96,7 @@ export default function ContinueReading() {
           href={href}
           className="ryu-button ryu-button--yellow text-sm"
         >
-          Continue →
+          Continue
         </Link>
         <button
           onClick={() => { localStorage.removeItem('continueReading'); setData(null) }}

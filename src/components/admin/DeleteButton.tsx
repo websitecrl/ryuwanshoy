@@ -77,7 +77,7 @@ export default function DeleteButton({
   }
 
   const triggerBase =
-    'transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none ' +
+    'delete-trigger transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none ' +
     'focus-visible:ring-2 focus-visible:ring-[var(--ryu-danger)]'
 
   const trigger =
@@ -87,9 +87,9 @@ export default function DeleteButton({
         aria-label={label}
         title={label}
         className={`${triggerBase} shrink-0 max-md:min-w-11 max-md:min-h-11 rounded-lg flex items-center justify-center border
-                    border-[var(--ryu-border-soft)] bg-[var(--ryu-surface-1)] text-[var(--ryu-text-3)]
-                    hover:border-[var(--ryu-danger)] hover:text-[var(--ryu-danger)]
-                    hover:bg-[color-mix(in_srgb,var(--ryu-danger)_8%,transparent)]`}
+                    border-[var(--ryu-danger-border)] bg-[var(--ryu-danger-soft)] text-[var(--ryu-danger)]
+                    hover:border-[var(--ryu-danger)]
+                    hover:bg-[color-mix(in_srgb,var(--ryu-danger)_18%,transparent)]`}
         style={{ width: size, height: size }}
       >
         {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
@@ -132,7 +132,7 @@ export default function DeleteButton({
           <AlertDialogAction
             onClick={() => void confirm()}
             disabled={deleting || confirmDisabled}
-            className="bg-[var(--ryu-danger)] text-[var(--ryu-on-danger)] hover:opacity-90"
+            className="bg-destructive text-[var(--ryu-on-danger)] hover:brightness-95"
           >
             {deleting ? (
               <>

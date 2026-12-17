@@ -243,8 +243,7 @@ function CommentRow({
                   </button>
                   <button
                     onClick={() => onDelete(comment.id)}
-                    className="flex items-center gap-1 text-xs text-[var(--ryu-text-3)]
-                               hover:text-[var(--ryu-danger)] transition-colors"
+                    className="flex items-center gap-1 text-xs text-[var(--ryu-danger)] hover:underline"
                   >
                     <Trash2 size={11} /> Delete
                   </button>

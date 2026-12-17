@@ -1,0 +1,105 @@
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--ryu-on-accent);
+  border-right: 2px solid var(--ryu-ink);
+}
+
+.phone {
+  display: flex;
+  flex-direction: column;
+  width: 250px;
+  height: 444px;
+  border: 8px solid currentColor;
+  border-radius: 36px;
+  background: var(--ryu-paper);
+  box-shadow: 7px 9px 0 var(--ryu-on-accent);
+  transform: rotate(-5deg);
+}
+
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-block: 8px;
+}
+
+.appIcon, .target {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 2px solid currentColor;
+  border-radius: 24%;
+  background: var(--ryu-accent-deep);
+  box-shadow: 2px 3px 0 currentColor;
+}
+
+.target { background: var(--ryu-primary); }
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 14px;
+  padding: 12px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  text-align: left;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: var(--ryu-surface-1);
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.step:hover { border-color: var(--ryu-border); }
+.step[aria-pressed='true'] {
+  background: var(--ryu-primary-soft);
+  border-color: var(--ryu-primary);
+}
+.step[aria-pressed='true'] .number {
+  color: var(--ryu-on-primary);
+  background: var(--ryu-primary);
+  box-shadow: 1px 2px 0 currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phone { animation: settle 700ms var(--ease-flow) backwards; }
+  .screen { animation: arrive 320ms var(--ease-flow); }
+  .target { animation: tap 850ms 350ms ease-out 2; }
+  .step[aria-pressed='true'] .number { animation: arrive 240ms var(--ease-flow); }
+}
+@keyframes settle {
+  from { transform: translateY(30px) rotate(5deg); }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes tap {
+  50% { scale: 1.12; box-shadow: 0 0 0 8px var(--ryu-accent-deep); }
+}
+
+@media (width < 48rem) {
+  .stage {
+    height: 224px;
+    border-right: none;
+    border-bottom: 2px solid var(--ryu-ink);
+  }
+  .phone {
+    position: absolute;
+    height: 308px;
+    scale: 0.65;
+  }
+  .appIcon { padding: 4px; }
+  .appIcon > span { width: 56px; height: 56px; }
+  .screen { padding-block: 0; }
+}

@@ -29,21 +29,21 @@ function KofiCard({ url }: { url: string }) {
       className="flex flex-col overflow-hidden rounded-xl"
       style={{ border: '0.5px solid var(--ryu-border)', background: 'var(--ryu-surface-1)' }}
     >
-      <div className="flex items-center gap-3 px-6 py-5" style={{ background: 'var(--ryu-primary)', color: 'var(--ryu-on-primary)' }}>
+      <div className="flex items-center gap-3 px-6 py-5" style={{ background: '#D4537E' }}>
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center"
-          style={{ background: 'var(--ryu-paper)' }}
+          style={{ background: 'rgba(255,255,255,0.18)' }}
         >
-          <SiKofi size={22} />
+          <SiKofi size={22} color="#fff" />
         </div>
         <div>
           <h3
-            className="text-lg leading-none mb-0.5"
+            className="text-lg leading-none mb-0.5 text-white"
             style={{ fontFamily: "var(--font-fredoka), sans-serif", fontWeight: 600, letterSpacing: '0.02em' }}
           >
             KO-FI
           </h3>
-          <p className="text-[11px] opacity-85">One-time coffee · monthly memberships</p>
+          <p className="text-[11px] text-white opacity-85">One-time coffee · monthly memberships</p>
         </div>
       </div>
 
@@ -74,9 +74,17 @@ function KofiCard({ url }: { url: string }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="ryu-button text-sm"
+          className="flex items-center justify-center gap-2 rounded-lg text-white transition-opacity hover:opacity-90"
+          style={{
+            background:    '#D4537E',
+            fontFamily:    "var(--font-fredoka), sans-serif",
+            fontWeight:    600,
+            letterSpacing: '0.02em',
+            fontSize:      15,
+            padding:       '12px 0',
+          }}
         >
-          <SiKofi size={16} />
+          <SiKofi size={16} color="#fff" />
           BUY RYU A COFFEE
         </a>
       </div>
@@ -90,21 +98,21 @@ function PatreonCard({ url }: { url: string }) {
       className="flex flex-col overflow-hidden rounded-xl"
       style={{ border: '0.5px solid var(--ryu-border)', background: 'var(--ryu-surface-1)' }}
     >
-      <div className="flex items-center gap-3 px-6 py-5" style={{ background: 'var(--ryu-accent-deep)', color: 'var(--ryu-on-accent)' }}>
+      <div className="flex items-center gap-3 px-6 py-5" style={{ background: '#000000' }}>
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center"
-          style={{ background: 'var(--ryu-paper)' }}
+          style={{ background: 'rgba(255,255,255,0.18)' }}
         >
-          <SiPatreon size={22} />
+          <SiPatreon size={22} color="#fff" />
         </div>
         <div>
           <h3
-            className="text-lg leading-none mb-0.5"
+            className="text-lg leading-none mb-0.5 text-white"
             style={{ fontFamily: "var(--font-fredoka), sans-serif", fontWeight: 600, letterSpacing: '0.02em' }}
           >
             PATREON
           </h3>
-          <p className="text-[11px] opacity-85">Monthly membership · pick a tier</p>
+          <p className="text-[11px] text-white opacity-85">Monthly membership · pick a tier</p>
         </div>
       </div>
 
@@ -118,9 +126,9 @@ function PatreonCard({ url }: { url: string }) {
           <div className="flex justify-center py-4">
             <div
               className="rounded-2xl flex items-center justify-center"
-              style={{ width: 160, height: 160, background: 'var(--ryu-paper)', border: '0.5px solid var(--ryu-border)' }}
+              style={{ width: 160, height: 160, background: '#fff', border: '0.5px solid var(--ryu-border)' }}
             >
-              <SiPatreon size={80} color="var(--ryu-on-primary)" />
+              <SiPatreon size={80} color="#000" />
             </div>
           </div>
         </div>
@@ -129,9 +137,17 @@ function PatreonCard({ url }: { url: string }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="ryu-button ryu-button--yellow text-sm"
+          className="flex items-center justify-center gap-2 rounded-lg text-white transition-opacity hover:opacity-90"
+          style={{
+            background:    '#000000',
+            fontFamily:    "var(--font-fredoka), sans-serif",
+            fontWeight:    600,
+            letterSpacing: '0.02em',
+            fontSize:      15,
+            padding:       '12px 0',
+          }}
         >
-          <SiPatreon size={16} />
+          <SiPatreon size={16} color="#fff" />
           BECOME A PATREON
         </a>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -36,12 +36,23 @@ export function buildDisplayPages(pages: Page[], portrait: boolean): DisplayPage
     )
 }
 
-export function useBookDims() {
+export function useBookDims(preview: boolean) {
+  const container = useRef<HTMLDivElement>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [bookDims, setBookDims] = useState({ width: 400, height: 560 })
 
   useEffect(() => {
+    const frame = preview ? container.current : null
     function update() {
+      if (frame) {
+        const available = Math.max(1, frame.clientWidth - 40)
+        const mobile = available < 440
+        const maxHeight = Math.max(280, Math.min(560, window.innerHeight - 460))
+        const width = Math.floor(Math.min(available / (mobile ? 1 : 2), maxHeight * 2550 / 3300))
+        setIsMobile(mobile)
+        setBookDims({ width, height: Math.round(width * 3300 / 2550) })
+        return
+      }
       const mobile = window.innerWidth <= 880
       setIsMobile(mobile)
       if (mobile) {
@@ -56,10 +67,15 @@ export function useBookDims() {
     }
     update()
     window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
-  }, [])
+    const observer = frame && new ResizeObserver(update)
+    if (frame) observer?.observe(frame)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [preview])
 
-  return { isMobile, bookDims }
+  return { container, isMobile, bookDims }
 }
 
 export function edgeWidth(items: number, total: number, max: number) {
