@@ -61,7 +61,7 @@ Full details, including how to watch hits and misses: [caching.md](./caching.md)
 |-------|----------|-----|
 | `/donate`, `/install`, `/feedback` | ISR, purged on every admin write | Served from cache; no client refetch |
 | `/early-access` | 404 while the flag is off | Decided at build time |
-| `/manifest.webmanifest`, `/apple-icon.png`, `/robots.txt` | Built once per deploy | Still answered by the Worker, see [caching.md](./caching.md#what-one-visit-costs) |
+| `/apple-icon.png`, `/robots.txt` | Built once per deploy | Still answered by the Worker, see [caching.md](./caching.md#what-one-visit-costs) |
 | `/`, `/comics` | Per request (`connection()`), data cached | As ISR, browsers reused their stored copy (stale-while-revalidate) after an admin save; per request pages are no-store |
 | `/posts` | Per request (`?type=`), data cached per type | Filter lives in the URL |
 | `/comics/[slug]`, `/comics/[slug]/[chapter]` | Per request (`connection()`), data cached | Data cached; HTML per request |

@@ -22,7 +22,7 @@ Ryuwanshoy is a comic / manhwa publishing site for a single Filipino creator. It
 | Age gate | Self-reported 13 / 16–17 / 18 selection; listings are filtered by each series' `min_age` |
 | Dark mode | Site-wide toggle, remembered, no flash on load |
 | Fresh content | Every admin save clears the page cache, so the next page load shows it. No realtime on public pages |
-| Install guide | `/install` shows how to add the site to an Android or iPhone home screen; `manifest.ts` supplies the name, icons and colors. No service worker, so no offline reading |
+| Install guide | `/install` shows how to add the site to an Android or iPhone home screen; `public/manifest.webmanifest` supplies the name, icons and colors. No service worker, so no offline reading |
 | Donate | `/donate` with Ko-fi and Patreon links from settings, plus an FAQ |
 | Early Access signup | `/early-access` — reCAPTCHA-protected email list. **Currently disabled by flag** (the page returns 404). |
 | SEO | Per-page metadata, Open Graph/Twitter cards, `sitemap.xml`, `robots.txt` |
@@ -108,7 +108,7 @@ flowchart LR
 ```
 .
 ├── docs/                    ← you are here
-├── public/                  Static images (app-192.png, app-512.png, og-default.png, pipilabu.png, login.png)
+├── public/                  Static files: manifest.webmanifest, app-192.png, app-512.png, og-default.png, pipilabu.png, login.png
 ├── src/
 │   ├── middleware.ts        Session refresh + /admin and admin-API gate
 │   ├── app/                 Routes (App Router)
@@ -120,7 +120,7 @@ flowchart LR
 │   │   ├── posts/ bookmarks/ install/ donate/ feedback/ early-access/
 │   │   ├── admin/           Dashboard and all admin pages
 │   │   ├── api/             Route handlers (see API reference)
-│   │   └── manifest.ts apple-icon.png robots.ts sitemap.ts error.tsx global-error.tsx not-found.tsx
+│   │   └── apple-icon.png robots.ts sitemap.ts error.tsx global-error.tsx not-found.tsx
 │   ├── components/
 │   │   ├── ui/              shadcn-style primitives
 │   │   ├── shared/          Navbar, Footer, AgeGate, SiteLogo, Wordmark, MovingBackdrop, SeriesHeader…

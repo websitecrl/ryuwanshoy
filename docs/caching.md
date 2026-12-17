@@ -11,7 +11,7 @@ How public pages are cached on Cloudflare, and how to see what the cache is doin
 | `/`, `/comics`, `/comics/[slug]`, `/comics/[slug]/[chapter]` | rendered per request | cached | 60 s, or right away on admin save |
 | `/posts` (and `?type=`) | rendered per request | cached per type | 60 s, or right away on admin save |
 | `/sitemap.xml` | cached | (read inside the route) | 1 h, or right away on admin save |
-| `/manifest.webmanifest`, `/apple-icon.png`, `/robots.txt` | built once | | next deploy |
+| `/apple-icon.png`, `/robots.txt` | built once | | next deploy |
 | `/admin/*`, `/api/*`, `/bookmarks` | not cached | not cached | |
 
 All public reads go through `cachedPublicQuery` in `src/lib/cache/public-cache.ts` and use
@@ -75,24 +75,30 @@ R2, so it counts as a request. Only static assets are free and unlimited:
 |---|---|
 | Files in `public/`, everything under `/_next/static/`, `favicon.ico` | Every page, cached or not |
 | Images in R2 (served from the R2 domain, not the Worker) | Every `/api/*` call |
-| | `src/app/manifest.ts`, `apple-icon.png`, `robots.ts`, `sitemap.ts` |
+| | `apple-icon.png`, `robots.ts`, `sitemap.ts` in `src/app/` (a `manifest.ts` there would too) |
 | | Every prefetch of a `<Link>` on screen: about 2 per link |
 
 Measured on 2026-12-17 with a first visit in desktop Chrome, on a local Workers build
 (2 series, no hero slides):
 
-| Page | Before PR 65 | With PR 65 | Added by PR 65 |
-|---|---|---|---|
-| Home | 11 | 17 | manifest 1, `/install` link 2 to 3, "View series" button 2 |
-| Chapter reader | 3 | 4 | manifest 1 |
+| Page | Worker requests |
+|---|---|
+| Home | 12 (the page, plus preloads of `/comics`, `/posts`, `/donate` and the 2 newest chapters) |
+| Chapter reader | 3 (the page, plus the preload of its series page) |
 
-So the daily limit covers about 5,900 home page loads (it was about 9,100). Later clicks in the same
-tab cost less, because the browser keeps prefetched pages for 5 minutes. The manifest is requested
-again on every full page load.
+So the daily limit covers about 8,300 home page loads today. Each chapter in "Latest releases" adds
+2 requests, so with the full 6 chapters expect about 20 per home visit (about 5,000 loads). Later clicks in the same tab cost less,
+because the browser keeps preloaded pages for 5 minutes.
 
-**Hero slides add a repeating cost.** The carousel swaps its link on every slide, so once the
-5 minutes are over, the next rotation fetches each slide's pages again. With 3 slides, a home tab
-left open made 6 extra requests every 5 minutes. Pausing the slideshow stops it.
+**Three choices keep it there.** Without them a home visit cost 17 requests:
+
+- The manifest is a plain file, `public/manifest.webmanifest`, linked from `src/app/layout.tsx`.
+  Browsers fetch it on every full page load, and as a static asset that's free.
+- The **Install** links in the navbar and footer use `prefetch={false}`.
+- Every link in `HeroBanner` uses `prefetch={false}`. The carousel swaps its link on every slide,
+  so with preloading on, a home tab left open with 3 slides made 6 extra requests every 5 minutes.
+
+The cost of `prefetch={false}`: that page starts loading on the click instead of before it.
 
 **To keep the count low:**
 

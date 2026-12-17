@@ -18,7 +18,7 @@ All routes use the Next.js App Router under `src/app/`. Dynamic params are `Prom
 | `/early-access` | `app/early-access/page.tsx` → `EarlyAccessClient` | ISR | `POST /api/early-access` | 404 unless the flag is `"true"` at build time |
 | `/sitemap.xml` | `app/sitemap.ts` | ISR 1 h | Series + chapters | Static pages + every published series and chapter |
 | `/robots.txt` | `app/robots.ts` | static | — | Allows `/`, disallows `/admin`, `/api/`; links the sitemap |
-| `/manifest.webmanifest` | `app/manifest.ts` | static | — | App name, colors and icons for "Add to Home Screen". Browsers fetch it on every full page load, see [Caching](./caching.md#what-one-visit-costs) |
+| `/manifest.webmanifest` | `public/manifest.webmanifest` | static asset | — | App name, colors and icons for "Add to Home Screen". Kept in `public/` so it costs no Worker request, see [Caching](./caching.md#what-one-visit-costs) |
 | `/apple-icon.png` | `app/apple-icon.png` | static | — | iPhone home screen icon |
 
 ### `/` Home
