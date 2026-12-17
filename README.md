@@ -22,7 +22,7 @@ Deeper docs live in [`docs/`](docs/README.md): architecture, caching, launch che
 | Caching | OpenNext R2 incremental cache + D1 tag cache + Durable Object queue |
 | Monitoring | Cloudflare Workers Logs + Traces (no Sentry) |
 | Rate limiting | Cloudflare Workers rate limit bindings |
-| Donations | Ko-fi, Patreon, PayPal links (set in Admin → Settings) |
+| Donations | Ko-fi and Patreon links (set in Admin → Settings) |
 
 ---
 
@@ -91,9 +91,10 @@ NEXT_PUBLIC_SITE_URL=
 /comics/[slug]/[chapter]   Chapter reader (scroll / flip)
 /posts                     Illustrations (?type= filter)
 /bookmarks                 Saved series (stored in the browser)
+/install                   How to add the site to a phone home screen
 /donate                    Donations
 /feedback                  Bug report / feedback form
-/early-access              Signup (disabled)
+/early-access              Signup (disabled, returns 404)
 ```
 
 **Admin** (session refreshed in `src/middleware.ts`; every write route checks `requireAdmin()`)
@@ -126,7 +127,7 @@ src/
 │   ├── ui/          shadcn
 │   ├── reader/      ScrollReader, FlipReader, PostModal, comments
 │   ├── admin/       Sidebar, HeroBannerManager, StorageCleanup, DeleteButton
-│   └── shared/      Navbar, Footer, AgeGate
+│   └── shared/      Navbar, Footer, AgeGate, SiteLogo, Wordmark
 ├── hooks/           useComments, useSavedAge, useRyuTheme
 ├── lib/
 │   ├── supabase/    client (browser), server (session), public (cached reads), admin (service role)
@@ -194,7 +195,7 @@ $env:NEXT_PUBLIC_SITE_URL = "https://ryuwanshoy.testgmail050.workers.dev"   # th
 npm run deploy
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` in the shell first: the build reads `.env.local`, which has the localhost address. Afterwards check that `<live>/robots.txt` shows the live address. Cache details: `docs/caching.md` and `npm run cache:check`.
+Set `NEXT_PUBLIC_SITE_URL` in the shell first: the build reads `.env.local`, which has the localhost address. Afterwards check that `<live>/robots.txt` shows the live address. Cache details, and how many Cloudflare requests one visit costs: `docs/caching.md`. Check the cache with `npm run cache:check`.
 
 ---
 
