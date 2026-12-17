@@ -82,7 +82,8 @@ const getLatestChapters = cachedPublicQuery('home:latest-chapters', async () => 
     .eq('is_published', true)
     .eq('is_draft', false)
     .eq('series.is_published', true)
-    .order('published_at', { ascending: false })
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .order('created_at', { ascending: false })
     .limit(6)
 
   if (error) throw error

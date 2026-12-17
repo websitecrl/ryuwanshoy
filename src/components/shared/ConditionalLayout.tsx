@@ -7,7 +7,6 @@ import Footer from "./Footer"
 type Props = {
   children: React.ReactNode
   siteTitle?: string | null
-  logoUrl?: string | null
   facebookUrl?: string | null
   instagramUrl?: string | null
   twitterUrl?: string | null
@@ -18,7 +17,6 @@ type Props = {
 export default function ConditionalLayout({
   children,
   siteTitle,
-  logoUrl,
   facebookUrl,
   instagramUrl,
   twitterUrl,
@@ -39,7 +37,7 @@ export default function ConditionalLayout({
   // the navbar, page and footer exactly as before.
   return (
     <div className="reader-root contents">
-      <Navbar siteTitle={siteTitle} logoUrl={logoUrl} />
+      <Navbar siteTitle={siteTitle} />
       {children}
       <Footer
         facebookUrl={facebookUrl}

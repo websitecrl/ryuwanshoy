@@ -1,5 +1,7 @@
 'use client'
 
+import Wordmark from '@/components/shared/Wordmark'
+
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
@@ -7,7 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { isWizardSaving, subscribeWizardSaving } from '@/lib/wizard-saving'
 import ThemeToggle from '@/components/shared/ThemeToggle'
 import { STORAGE_UPDATED_EVENT } from '@/components/admin/StorageCleanup'
-import {LayoutDashboard, BookOpen, BookMarked, Image, Mail, Settings, LogOut, Cloud, FileEdit, MessageSquare, Menu } from 'lucide-react'
+import {LayoutDashboard, BookOpen, BookMarked, Image, Mail, Settings, LogOut, Cloud, FileEdit, MessageSquare, Menu, X, ExternalLink } from 'lucide-react'
 
 const navItems = [
   { label: 'Dashboard',     href: '/admin/dashboard', icon: LayoutDashboard },
@@ -19,7 +21,9 @@ const navItems = [
   { label: 'Settings',      href: '/admin/settings',  icon: Settings },
 ]
 
-const isEAEnabled = process.env.NEXT_PUBLIC_EARLY_ACCESS_ENABLED === 'true'
+if (process.env.NEXT_PUBLIC_EARLY_ACCESS_ENABLED === 'true') {
+  navItems.push({ label: 'Early Access', href: '/admin/early-access', icon: Mail })
+}
 
 export default function Sidebar() {
   const pathname = usePathname()
@@ -161,7 +165,7 @@ useEffect(() => {
         className="font-heading font-bold text-base tracking-tight truncate"
         style={{ color: 'var(--ryu-text)' }}
       >
-        {siteTitle || 'Admin'}
+        <Wordmark title={siteTitle} className="w-36" />
       </span>
       {draftCount > 0 && (
         <Link
@@ -187,27 +191,27 @@ useEffect(() => {
       data-open={drawerOpen}
       // a tap on any link closes the drawer, including the link to the current page
       onClick={e => { if ((e.target as HTMLElement).closest('a')) setOpenedOn(null) }}
-      className="admin-sidebar w-64 shrink-0 flex flex-col sticky top-0 h-screen outline-none"
+      className="admin-sidebar shrink-0 flex flex-col sticky top-0 h-screen overflow-y-auto outline-none"
       style={{
         background: 'var(--ryu-sidebar)',
-        borderRight: '1px solid var(--ryu-border)',
+        borderRight: '2px solid var(--ryu-ink)',
       }}
     >
 
       <div
-        className="flex items-center gap-3 px-6 py-5"
+        className="flex items-center gap-3 px-4 py-5"
         style={{ borderBottom: '1px solid var(--ryu-border)' }}
       >
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
-          style={{ background: 'var(--ryu-text)' }}
+          style={{ background: 'var(--ryu-accent-deep)' }}
         >
           {logoUrl ? (
             <img src={logoUrl} alt={siteTitle} className="w-full h-full object-cover" />
           ) : (
             <span
               className="font-heading font-bold text-sm tracking-tight"
-              style={{ color: 'var(--ryu-bg)' }}
+              style={{ color: 'var(--ryu-on-accent)' }}
             >
               {siteTitle ? siteTitle.slice(0, 2).toUpperCase() : '...'}
             </span>
@@ -218,16 +222,20 @@ useEffect(() => {
             className="font-heading font-bold text-lg leading-none tracking-tight truncate"
             style={{ color: 'var(--ryu-text)' }}
           >
-            {siteTitle}
+            <Wordmark title={siteTitle} className="w-36" />
           </div>
           <div
             className="font-mono-ryu text-[10px] tracking-widest uppercase mt-1"
             style={{ color: 'var(--ryu-text-2)' }}
           >
-            Admin Panel
+            Creator studio
           </div>
         </div>
-      </div> 
+        <button aria-label="Close menu" onClick={() => setOpenedOn(null)}
+          className="ml-auto grid size-11 shrink-0 place-items-center rounded-xl hover:bg-ryu-primary-soft md:hidden">
+          <X size={20} />
+        </button>
+      </div>
 
       <div className="flex items-center gap-5 px-5 pt-4 pb-3">
         <span
@@ -240,34 +248,17 @@ useEffect(() => {
         <ThemeToggle />
       </div>
 
-      <nav className="flex-1 flex flex-col gap-0.5 px-3 py-1">
+      <nav className="flex-1 flex flex-col gap-2 px-4 py-2 pb-6">
         {navItems.map(({ label, href, icon: Icon }) => {
           const active = isActive(href)
           return (
             <Link
               key={href}
               href={href}
-              className="relative flex items-center gap-3 px-3 py-2.5 max-md:min-h-11 rounded-lg text-sm font-medium transition-colors duration-100"
-              style={{
-                background: active ? 'color-mix(in srgb, var(--ryu-primary) 10%, transparent)' : 'transparent',
-                color:      active ? 'var(--ryu-primary-deep)' : 'var(--ryu-text)',
-              }}
-              onMouseEnter={e => {
-                if (!active) (e.currentTarget as HTMLElement).style.background = 'color-mix(in srgb, var(--ryu-primary) 5%, transparent)'
-              }}
-              onMouseLeave={e => {
-                if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent'
-              }}
+              aria-current={active ? 'page' : undefined}
+              className="ryu-nav-item text-sm"
             >
-              <span
-                className="absolute left-0 top-2 bottom-2 w-0.75 rounded-r-full transition-colors duration-100"
-                style={{ background: active ? 'var(--ryu-primary)' : 'transparent' }}
-              />
-              <Icon
-                size={18}
-                strokeWidth={active ? 2 : 1.75}
-                style={{ color: active ? 'var(--ryu-primary-deep)' : 'var(--ryu-text-2)' }}
-              />
+              <Icon size={18} strokeWidth={active ? 2.25 : 1.8} />
               <span className="flex-1">{label}</span>
               {label === 'Drafts' && draftCount > 0 && (
                 <span
@@ -284,36 +275,9 @@ useEffect(() => {
           )
         })}
 
-        {isEAEnabled && (() => {
-          const active = isActive('/admin/early-access')
-          return (
-            <Link
-              href="/admin/early-access"
-              className="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-100"
-              style={{
-                background: active ? 'color-mix(in srgb, var(--ryu-primary) 10%, transparent)' : 'transparent',
-                color:      active ? 'var(--ryu-primary-deep)' : 'var(--ryu-text)',
-              }}
-              onMouseEnter={e => {
-                if (!active) (e.currentTarget as HTMLElement).style.background = 'color-mix(in srgb, var(--ryu-primary) 5%, transparent)'
-              }}
-              onMouseLeave={e => {
-                if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent'
-              }}
-            >
-              <span
-                className="absolute left-0 top-2 bottom-2 w-0.75 rounded-r-full"
-                style={{ background: active ? 'var(--ryu-primary)' : 'transparent' }}
-              />
-              <Mail
-                size={18}
-                strokeWidth={active ? 2 : 1.75}
-                style={{ color: active ? 'var(--ryu-primary-deep)' : 'var(--ryu-text-2)' }}
-              />
-              <span className="flex-1">Early Access</span>
-            </Link>
-          )
-        })()}
+        <Link href="/" target="_blank" rel="noopener noreferrer" className="ryu-nav-item text-sm">
+          <ExternalLink size={18} /> View reader
+        </Link>
       </nav>
 
       <div className="mx-3 mb-3 p-3 rounded-xl" style={{
@@ -337,7 +301,7 @@ useEffect(() => {
 
         <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--ryu-border-soft)' }}>
           <div
-            className="h-full rounded-full transition-all duration-500"
+            className="h-full rounded-full bg-ryu-primary transition-all duration-500"
             style={{ width: storage ? `${storage.percentUsed}%` : '0%' } }
           />
         </div>
@@ -346,29 +310,11 @@ useEffect(() => {
         </div>
       </div>
 
-      <div className="px-3 pb-4" style={{ borderTop: '1px solid var(--ryu-border)' }}>
-        <button
-          onClick={handleLogout}
-          className="w-full flex items-center justify-center gap-3 px-3 py-2.5 max-md:min-h-11 mt-3 rounded-xl text-left transition-colors duration-100 group cursor-pointer"
-          style={{ border: '1px solid transparent' }}
-          onMouseEnter={e => {
-            const el = e.currentTarget as HTMLElement
-            el.style.background = 'var(--ryu-surface-1)'
-            el.style.borderColor = 'var(--ryu-border)'
-          }}
-          onMouseLeave={e => {
-            const el = e.currentTarget as HTMLElement
-            el.style.background = 'transparent'
-            el.style.borderColor = 'transparent'
-          }}
-        >
-         <div className="flex items-center gap-1.5" style={{ color: 'var(--ryu-danger)' }}>
-            <LogOut size={14} />
-            <span className="text-[11px] font-semibold">Log out</span>
-          </div>
+      <div className="border-t border-ryu-border p-3">
+        <button onClick={handleLogout} className="ryu-nav-item w-full justify-center text-sm">
+          <LogOut size={16} /> Log out
         </button>
       </div>
-
     </aside>
     </>
   )

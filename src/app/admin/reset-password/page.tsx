@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import MovingBackdrop from '@/components/shared/MovingBackdrop'
 import { createClient } from '@/lib/supabase/client'
 import { AtSign, ArrowRight, ArrowLeft, KeyRound, Eye, EyeOff, MailCheck, CircleCheck } from 'lucide-react'
 
@@ -80,41 +81,12 @@ export default function ResetPasswordPage() {
   return (
     <>
       <style>{`
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(10px); }
-          to   { opacity: 1; transform: none; }
-        }
-        .fade-up { animation: fadeUp 500ms cubic-bezier(.2,.6,.2,1) both; }
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
 
-      <div style={{
-        minHeight: '100dvh', width: '100%',
-        position: 'relative',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '48px 24px',
-      }}>
-
-        <div style={{
-          position: 'fixed', inset: 0,
-          backgroundImage: 'url(/login.png)',
-          backgroundSize: 'cover', backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat', zIndex: 0,
-        }} />
-
-        <div style={{
-          position: 'fixed', inset: 0,
-          background: 'color-mix(in srgb, var(--ryu-shadow) 55%, transparent)', zIndex: 1,
-        }} />
-
-        <div className="fade-up" style={{
-          position: 'relative', zIndex: 2,
-          width: '100%', maxWidth: 400,
-          background: 'var(--ryu-bg)', borderRadius: 20,
-          padding: '40px 36px',
-          boxShadow: '0 32px 80px -16px color-mix(in srgb, var(--ryu-shadow) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--ryu-shadow) 6%, transparent)',
-        }}>
-
+      <div className="relative isolate flex min-h-dvh items-center justify-center px-5 pt-16 pb-10 motion-reduce:pt-10">
+        <MovingBackdrop />
+        <div className="ryu-panel w-full max-w-[460px] p-6 sm:p-10">
           {mode === 'request' && !sent && (
             <>
               <div style={{ marginBottom: 20 }}>

@@ -1,61 +1,36 @@
-'use client'
-
 import Link from 'next/link'
-import { BookOpen, BookMarked, Image } from 'lucide-react'
+import { BookOpen, BookMarked, Image, Plus } from 'lucide-react'
+import SiteLogo from '@/components/shared/SiteLogo'
 
 const actions = [
-  { label: 'New Series',  icon: BookOpen,   href: '/admin/series/new',   bg: 'var(--ryu-primary-soft)', fg: 'var(--ryu-on-primary-soft)' },
-  { label: 'New Chapter', icon: BookMarked, href: '/admin/chapters/new', bg: 'var(--ryu-tag-meme-bg)',                 fg: 'var(--ryu-tag-meme-fg)' },
-  { label: 'New Post',    icon: Image,      href: '/admin/posts/new',    bg: 'var(--ryu-accent)',       fg: 'var(--ryu-on-accent)' },
+  { label: 'New series', icon: BookOpen, href: '/admin/series/new' },
+  { label: 'New chapter', icon: BookMarked, href: '/admin/chapters/new' },
+  { label: 'New illustration', icon: Image, href: '/admin/posts/new' },
 ]
 
 export default function DashboardQuickCreate() {
   return (
-    <div
-      className="rounded-xl p-5 flex flex-col gap-2"
-      style={{
-        background: 'var(--ryu-surface-1)',
-        border: '1px solid var(--ryu-border)',
-      }}
-    >
-      <div
-        className="font-mono-ryu text-[10px] tracking-widest uppercase mb-1"
-        style={{ color: 'var(--ryu-text-3)' }}
-      >
-        Quick Create
-      </div>
-
-      {actions.map(({ label, icon: Icon, href, bg, fg }) => (
-        <Link
-          key={href}
-          href={href}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-100"
-          style={{
-            background: 'var(--ryu-surface-2)',
-            border: '1px solid var(--ryu-border)',
-          }}
-          onMouseEnter={e => {
-            const el = e.currentTarget as HTMLElement
-            el.style.borderColor = 'var(--ryu-primary)'
-            el.style.background  = 'var(--ryu-surface-3)'
-          }}
-          onMouseLeave={e => {
-            const el = e.currentTarget as HTMLElement
-            el.style.borderColor = 'var(--ryu-border)'
-            el.style.background  = 'var(--ryu-surface-2)'
-          }}
-        >
-          <span
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: bg, color: fg }}
+    <section className="ryu-panel ryu-burst relative overflow-hidden p-5 text-ryu-on-accent sm:p-7">
+      <h2 className="font-heading mb-4 text-2xl tracking-tight">Quick create</h2>
+      <div className="flex flex-col flex-wrap gap-3 sm:flex-row sm:gap-4">
+        {actions.map(({ label, icon: Icon, href }, i) => (
+          <Link
+            key={href}
+            href={href}
+            className={`ryu-button group text-sm ${i === 0 ? '' : 'ryu-button--paper'}`}
           >
-            <Icon size={14} />
-          </span>
-          <span className="text-sm font-semibold" style={{ color: 'var(--ryu-text)' }}>
-            {label}
-          </span>
-        </Link>
-      ))}
-    </div>
+            <Icon size={18} />
+            <span className="flex-1 text-left">{label}</span>
+            <Plus
+              size={16}
+              className="motion-safe:transition-transform motion-safe:group-hover:rotate-90"
+            />
+          </Link>
+        ))}
+      </div>
+      <div className="pointer-events-none absolute top-1/2 right-10 hidden -translate-y-1/2 xl:block">
+        <SiteLogo className="size-24 rotate-12 shadow-[4px_4px_var(--ryu-on-primary)]" />
+      </div>
+    </section>
   )
 }

@@ -102,9 +102,9 @@ export default function SeriesHeader({
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-12 pb-8 sm:pb-12">
-      <div className="flex gap-6 sm:gap-8">
+      <div className="flex gap-4 sm:gap-8">
 
-        <div className="flex-shrink-0 w-28 sm:w-40 md:w-48">
+        <div className="flex-shrink-0 w-20 min-[375px]:w-24 sm:w-40 md:w-48">
           <div
             className="relative w-full aspect-[460/640] rounded-xl overflow-hidden
                        border border-[var(--ryu-border)] shadow-lg
@@ -141,14 +141,7 @@ export default function SeriesHeader({
             )}
 
             <span
-              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border
-                         tracking-wide uppercase ${
-                           series.status === 'completed'
-                             ? 'border-blue-400 text-blue-600 dark:text-blue-400'
-                             : series.status === 'hiatus'
-                             ? 'border-yellow-400 text-yellow-600 dark:text-yellow-400'
-                             : 'border-emerald-400 text-emerald-600 dark:text-emerald-400'
-                         }`}
+              className="rounded-full bg-ryu-accent-deep px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-ryu-on-accent"
             >
               {series.status === 'completed'
                 ? 'Completed'
@@ -171,7 +164,7 @@ export default function SeriesHeader({
 
           <h1
             className="font-comic text-3xl sm:text-4xl md:text-5xl
-                       text-[var(--ryu-text)] leading-none mb-5"
+                       text-[var(--ryu-text)] leading-none mb-5 wrap-anywhere"
           >
             {series.title}
           </h1>
@@ -179,14 +172,7 @@ export default function SeriesHeader({
           <div className="flex flex-wrap items-center gap-3">
           <Link
             href={ctaHref}
-            className="font-comic flex items-center gap-1 px-4
-              bg-[var(--ryu-accent)] text-[var(--ryu-on-accent)]
-              border-2 border-[var(--ryu-ink)] rounded-lg
-              text-sm uppercase tracking-wide
-              shadow-[4px_4px_0px_var(--ryu-ink)]
-              hover:-translate-y-0.5 hover:shadow-[4px_6px_0px_var(--ryu-ink)]
-              transition-all duration-100"
-            style={{ height: '36px' }}
+            className="ryu-button text-sm"
           >
             <BookOpen size={14} />
             {ctaLabel}
@@ -198,13 +184,7 @@ export default function SeriesHeader({
               onClick={handleRestart}
               aria-label="Restart from Chapter 1"
               title="Restart from Chapter 1"
-              className="flex items-center justify-center flex-shrink-0
-                bg-[var(--ryu-surface-3)] text-[var(--ryu-text)]
-                border-2 border-[var(--ryu-ink)] rounded-lg
-                shadow-[4px_4px_0px_var(--ryu-ink)]
-                hover:-translate-y-0.5 hover:shadow-[4px_6px_0px_var(--ryu-ink)]
-                transition-all duration-100"
-              style={{ width: '44px', height: '44px' }}
+              className="ryu-button ryu-button--paper"
             >
               <RotateCcw size={16} />
             </Link>
@@ -212,17 +192,8 @@ export default function SeriesHeader({
 
           <button
             onClick={toggleBookmark}
-            className={`font-comic flex items-center gap-1 px-4
-              border-2 border-[var(--ryu-ink)] rounded-lg
-              text-sm uppercase tracking-wide
-              shadow-[4px_4px_0px_var(--ryu-ink)]
-              hover:-translate-y-0.5 hover:shadow-[4px_6px_0px_var(--ryu-ink)]
-              transition-all duration-100 ${
-                bookmarked
-                  ? 'bg-[var(--ryu-accent)] text-[var(--ryu-on-accent)]'
-                  : 'bg-[var(--ryu-surface-3)] text-[var(--ryu-text)]'
-              }`}
-            style={{ height: '36px' }}
+            aria-pressed={bookmarked}
+            className={`ryu-button text-sm ${bookmarked ? 'ryu-button--yellow' : 'ryu-button--paper'}`}
           >
             <Bookmark size={14} fill={bookmarked ? 'currentColor' : 'none'} />
             BOOKMARK
@@ -230,14 +201,7 @@ export default function SeriesHeader({
 
           <button
             onClick={handleShare}
-            className="font-comic flex items-center gap-1 px-4
-              bg-[var(--ryu-surface-3)] text-[var(--ryu-text-2)]
-              border-2 border-[var(--ryu-border)] rounded-lg
-              text-sm uppercase tracking-wide
-              shadow-[4px_4px_0px_var(--ryu-border)]
-              hover:-translate-y-0.5 hover:shadow-[4px_6px_0px_var(--ryu-border)]
-              transition-all duration-100"
-            style={{ height: '36px' }}
+            className="ryu-button ryu-button--paper text-sm"
           >
             <Share2 size={14} />
             {copied ? 'Copied!' : 'Share'}

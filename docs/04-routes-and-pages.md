@@ -6,23 +6,28 @@ All routes use the Next.js App Router under `src/app/`. Dynamic params are `Prom
 
 | URL | File | Rendering | Data source | Notes |
 |-----|------|-----------|-------------|-------|
-| `/` | `app/(home)/page.tsx` → `(components)/HomeClient.tsx` | Per request, data cached | Hero slides, latest 6 published chapters (of published series), latest 4 posts, settings | Realtime refresh; age-filtered; see below |
+| `/` | `app/(home)/page.tsx` → `(components)/HomeClient.tsx` | Per request, data cached | Hero slides, latest 6 published chapters (of published series), latest 4 posts, settings | Age-filtered; see below |
 | `/comics` | `app/comics/page.tsx` → `components/reader/SeriesGrid.tsx` | Per request, data cached | Published series, chapter counts, total page count | Filters, sort, search, age filter |
 | `/comics/[slug]` | `app/comics/[slug]/page.tsx` | dynamic | Series + published chapters with `pages(count)` | `notFound()` if unpublished |
 | `/comics/[slug]/[chapter]` | `app/comics/[slug]/[chapter]/page.tsx` → `ReaderShell` | dynamic | Series, chapter, pages, prev/next, chapter list | No Navbar/Footer |
-| `/posts` | `app/posts/page.tsx` → `(components)/PostsClient.tsx` | ISR 60 s | `posts`, optional `?type=` filter | Realtime; opens `PostModal` |
+| `/posts` | `app/posts/page.tsx` → `(components)/PostsClient.tsx` | Per request, data cached | `posts`, optional `?type=` filter | Opens `PostModal` |
 | `/bookmarks` | `app/bookmarks/page.tsx` → `BookmarksGrid` | dynamic | Published series + chapter counts | Filters by ids from `localStorage` |
-| `/donate` | `app/donate/page.tsx` | client | `GET /api/settings` | Ko-fi card, FAQ, empty state |
-| `/feedback` | `app/feedback/page.tsx` | static | none (form posts to `POST /api/feedback`) | Bug / Idea / Other + required "Where did it happen?" (Web, Phone, or both). No email collected; linked from the footer with `?from=<path>`. `noindex` |
-| `/early-access` | `app/early-access/page.tsx` | client | `GET /api/settings`, `POST /api/early-access` | Redirects to `/` unless the flag is `"true"` |
+| `/install` | `app/install/page.tsx` → `InstallGuide` | ISR 60 s | none | How to add the site to an Android or iPhone home screen. Picks the platform from the browser; linked from the navbar and footer |
+| `/donate` | `app/donate/page.tsx` → `DonateClient` | ISR 60 s | Donation settings (cached) | Ko-fi and Patreon cards, FAQ, empty state |
+| `/feedback` | `app/feedback/page.tsx` | ISR 60 s | none (form posts to `POST /api/feedback`) | Bug / Idea / Other + required "Where did it happen?" (Web, Phone, or both). No email collected; linked from the footer with `?from=<path>`. `noindex` |
+| `/early-access` | `app/early-access/page.tsx` → `EarlyAccessClient` | ISR | `POST /api/early-access` | 404 unless the flag is `"true"` at build time |
 | `/sitemap.xml` | `app/sitemap.ts` | ISR 1 h | Series + chapters | Static pages + every published series and chapter |
 | `/robots.txt` | `app/robots.ts` | static | — | Allows `/`, disallows `/admin`, `/api/`; links the sitemap |
+| `/manifest.webmanifest` | `public/manifest.webmanifest` | static asset | — | App name, colors and icons for "Add to Home Screen". Kept in `public/` so it costs no Worker request, see [Caching](./caching.md#what-one-visit-costs) |
+| `/apple-icon.png` | `app/apple-icon.png` | static | — | iPhone home screen icon |
 
 ### `/` Home
 
 Server work in `page.tsx`, in parallel (`Promise.all`): `getHeroSlides`, `getLatestChapters`, `getRecentPosts`, `getSettings`. `generateMetadata` reads `site_title`, `site_description`, `logo_url` from settings (fallbacks: *Ryuwanshoy*, *A Filipino webcomic by Ryu*, `/og-default.png`).
 
-`HomeClient` composes: `HeroBanner` (auto-advances every 6.5 s), `ContinueReading` (from `localStorage.continueReading`), `LatestReleases`, `SketchbookPreview`, the creator section and a support card. It reads `ryu-age` and drops slides/chapters whose series `min_age` (default 13 when null) exceeds the reader's age. It subscribes to Realtime on `chapters`/`series`/`hero_slides` and on `posts`.
+`HomeClient` composes: `HeroBanner`, `ContinueReading` (from `localStorage.continueReading`), two `PreviewShelf` blocks (latest releases, illustrations), then the creator section with the support button. It reads `ryu-age` and drops slides/chapters whose series `min_age` (default 13 when null) exceeds the reader's age.
+
+`HeroBanner` shows the newest chapter the reader's age allows as a clickable book, then the admin's hero slides. It advances every 6.5 s and stops on hover, keyboard focus, the pause button or reduced motion. "Newest" is by `published_at`, then `created_at`; chapters with no publish date come last.
 
 ### `/comics/[slug]` Series detail
 
@@ -32,7 +37,7 @@ Only chapters with `is_published = true` are passed to the client; drafts are fi
 
 ### `/comics/[slug]/[chapter]` Reader
 
-`chapter` is parsed with `parseInt`; NaN → 404. The chapter must be `is_published = true` **and** `is_draft = false`. Pages are read with the **service-role** client, ordered by `page_number`. Also fetched: previous/next published chapter and the full chapter list for the picker. A chapter with zero pages renders "This chapter has no pages yet." See [Reader & client state](./11-reader-and-client-state.md) for behaviour.
+`chapter` must be a plain number; `1abc` and `01` → 404. The chapter must be `is_published = true` **and** `is_draft = false`. Pages are read with the public client (cached), ordered by `page_number`. Also fetched: previous/next published chapter and the full chapter list for the picker. A chapter with zero pages renders "This chapter has no pages yet."
 
 ### Layout chrome per route
 
@@ -44,7 +49,7 @@ Only chapters with `is_published = true` are passed to the client; drafts are fi
 | `/comics/<slug>/<chapter>` (regex `^/comics/[^/]+/[^/]+`) | no | no |
 | everything else | yes | yes |
 
-Navbar links: **Home**, **Comics**, **Illustrations** (`/posts`), a bookmarks link with count badge, a **theme toggle**, and a **Support** button (`/donate`). Footer links: Home, Comics, Illustrations, Support (hidden on phones), **Feedback** (always shown, links to `/feedback?from=<current path>`), plus social icons (a platform appears only if its URL is set in settings). Crashes show `error.tsx` (inside the layout) or `global-error.tsx` (root layout crashed), both with a reader-triggered "Send a crash report" box.
+Navbar links: **Home**, **Comics**, **Illustrations** (`/posts`), **Install** (`/install`), a **theme toggle**, and a **Support** button (`/donate`). Below 1080 px the links move into a menu. Footer links: Home, Comics, Illustrations, Install, Support (hidden on phones), **Feedback** (always shown, links to `/feedback?from=<current path>`), plus social icons (a platform appears only if its URL is set in settings). Crashes show `error.tsx` (inside the layout) or `global-error.tsx` (root layout crashed), both with a reader-triggered "Send a crash report" box.
 
 ## Admin routes
 
@@ -70,7 +75,7 @@ All under `src/app/admin/`. `admin/layout.tsx` calls `auth.getUser()`; with no u
 | `/admin/settings` | `admin/settings/page.tsx` | client | Sections: *The basics*, *Reader support*, *Where to find you*, *Reward your supporters* (EA only), *Admin account* | `/api/settings`, `/api/upload-logo`, Supabase Auth |
 | `/admin/help` | `admin/help/page.tsx` | server (static) | Help center: what each Settings field does | none |
 
-The sidebar (`components/admin/Sidebar.tsx`) lists **Dashboard, Series, Chapters, Illustration, Drafts, Settings**, an **Early Access** entry (flag-dependent), a draft-count badge (`/api/drafts`), the R2 storage meter (`/api/r2-storage`), the site logo/title (`/api/settings`, refreshed by a window `settings-updated` event) and a sign-out button.
+The sidebar (`components/admin/Sidebar.tsx`) lists **Dashboard, Series, Chapters, Illustration, Drafts, Feedback, Settings**, an **Early Access** entry (flag-dependent), a draft-count badge (`/api/drafts`), the R2 storage meter (`/api/r2-storage`), the site logo/title (`/api/settings`, refreshed by a window `settings-updated` event) and a sign-out button.
 
 ## Middleware rules (`src/middleware.ts`)
 
@@ -83,15 +88,16 @@ Matcher: `/admin`, `/admin/:path*`, `/api/early-access`, `/api/early-access/:pat
 | `/admin` and a user exists | redirect → `/admin/dashboard` |
 | otherwise | continue (session cookies refreshed) |
 
-Middleware only proves "some user is signed in". The stricter "is *the* admin" check is `requireAdmin()` in each handler. See [Auth & security](./09-auth-and-security.md).
+Middleware only proves "some user is signed in". The stricter "is *the* admin" check is `requireAdmin()` in each handler (`src/lib/require-admin.ts`).
 
-> Next.js 16 logs *"The 'middleware' file convention is deprecated. Please use 'proxy' instead."* The file still works; see [Known issues](./14-known-issues-and-roadmap.md).
+> Next.js 16 logs *"The 'middleware' file convention is deprecated. Please use 'proxy' instead."* The file still works. Check that OpenNext supports `proxy` before renaming it.
 
 ## Adding a new page — checklist
 
 1. Create `src/app/<route>/page.tsx` (server component by default).
 2. Decide rendering: `export const revalidate = N` for ISR, `dynamic = 'force-dynamic'` for per-request data.
-3. Public data → session client (needs an anon-readable RLS policy) or service client (server only).
+3. Public data → `createPublicClient()` inside `cachedPublicQuery` (needs an anon-readable RLS policy), see [Caching](./caching.md).
 4. Add `generateMetadata` for anything indexable; add the URL to `sitemap.ts` if it should be crawled.
 5. If it needs the Navbar/Footer suppressed, extend the regex in `ConditionalLayout`.
-6. Colours only from `--ryu-*` tokens — see [Design system](./08-design-system.md).
+6. Colours only from `--ryu-*` tokens (`src/app/globals.css`).
+7. Adding it to the navbar or footer? Every visible link is prefetched, which costs Worker requests on every page. Use `prefetch={false}` for pages few readers open.

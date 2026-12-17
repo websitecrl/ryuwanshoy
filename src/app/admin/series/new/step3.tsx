@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Image from 'next/image'
-import { CheckCircle2, Circle, ArrowLeft, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CheckCircle2, Circle, ArrowLeft, Loader2 } from 'lucide-react'
+import FlipReader from '@/components/reader/FlipReader'
 import { Card, CardLabel } from './components'
 import { BOTTOM_BAR, LocalPage, type SeriesFormData, type SaveState } from './types'
 
@@ -47,173 +48,19 @@ function ScrollViewer({ pages }: { pages: LocalPage[] }) {
   )
 }
 
- 
-
 function FlipViewer({ pages }: { pages: LocalPage[] }) {
-  const [spread, setSpread]       = useState(0)
-  const [flipping, setFlipping]   = useState(false)
-  const [direction, setDirection] = useState<'next' | 'prev'>('next')
-  const [showNext, setShowNext]   = useState(false)
+  const previewPages = useMemo(() => pages.map((page, index) => ({
+    id: page.id,
+    chapter_id: null,
+    image_url: page.preview,
+    page_number: index + 1,
+    is_spread: !!page.is_spread,
+  })), [pages])
 
-  type Leaf = LocalPage & { spreadSide: 'left' | 'right' | null }
-  const leaves: Leaf[] = pages.flatMap((page): Leaf[] =>
-    page.is_spread
-      ? [{ ...page, spreadSide: 'left' }, { ...page, spreadSide: 'right' }]
-      : [{ ...page, spreadSide: null }]
-  )
-  const totalSpreads = Math.ceil(leaves.length / 2)
-
-  if (pages.length === 0) {
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 300, color: 'var(--ryu-text-3)', fontSize: 13 }}>
-        No pages uploaded
-      </div>
-    )
-  }
-
-  function go(dir: 'next' | 'prev') {
-    if (flipping) return
-    if (dir === 'next' && spread >= totalSpreads - 1) return
-    if (dir === 'prev' && spread <= 0) return
-    setDirection(dir)
-    setFlipping(true)
-    setShowNext(true)
-    setTimeout(() => { setSpread(s => dir === 'next' ? s + 1 : s - 1); setShowNext(false) }, 320)
-    setTimeout(() => setFlipping(false), 640)
-  }
-
-  const leftLeaf  = leaves[spread * 2]
-  const rightLeaf = leaves[spread * 2 + 1]
-  const ghostLeaf = direction === 'next'
-    ? leaves[(spread + 1) * 2 + 1]
-    : leaves[(spread - 1) * 2]
-
-  // --flip-page-h: globals.css (.flip-book). Desktop value: clamp(260px, calc(100dvh - 440px), 518px)
-  const PAGE_H = 'var(--flip-page-h)'
-  const PAGE_W = `calc(${PAGE_H} * 0.8108)`
-
-  return (
-    <>
-      <style>{`
-        @keyframes curlForward {
-          0%   { transform: perspective(2400px) rotateY(0deg); }
-          100% { transform: perspective(2400px) rotateY(-180deg); }
-        }
-        @keyframes curlBack {
-          0%   { transform: perspective(2400px) rotateY(0deg); }
-          100% { transform: perspective(2400px) rotateY(180deg); }
-        }
-        .curl-forward {
-          animation: curlForward 640ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
-          transform-origin: left center;
-          transform-style: preserve-3d;
-        }
-        .curl-back {
-          animation: curlBack 640ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
-          transform-origin: right center;
-          transform-style: preserve-3d;
-        }
-      `}</style>
-
-      <div className="flip-book max-md:px-2!" style={{ background: 'var(--ryu-surface-2)', borderRadius: 10, padding: '20px 16px 20px' }}>
-
-        <div style={{ textAlign: 'center', marginBottom: 14, fontSize: 11, color: 'var(--ryu-text-3)', fontFamily: 'monospace', letterSpacing: 1 }}>
-          P{String(spread * 2 + 1).padStart(2, '0')}
-          {rightLeaf ? ` — P${String(spread * 2 + 2).padStart(2, '0')}` : ''}
-          {leftLeaf?.is_spread ? ' · SPREAD' : ''}
-          {' · '}Spread {spread + 1} / {totalSpreads}
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'stretch' }}>
-
-        <div style={{ position: 'relative', width: PAGE_W, height: PAGE_H, background: 'var(--ryu-surface-3)', borderRadius: '6px 0 0 6px', overflow: 'hidden', flexShrink: 0 }}>
-          {leftLeaf ? (
-            <div style={{
-              position: 'absolute', inset: 0,
-              backgroundImage: `url(${leftLeaf.preview})`,
-              backgroundSize: leftLeaf.spreadSide ? '200% 100%' : 'contain',
-              backgroundPosition: leftLeaf.spreadSide === 'left' ? 'left center' : leftLeaf.spreadSide === 'right' ? 'right center' : 'center center',
-              backgroundRepeat: 'no-repeat',
-            }} />
-          ) : (
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ryu-text-3)', fontSize: 13 }}>—</div>
-          )}
-          <div style={{ position: 'absolute', bottom: 8, left: 10, background: 'color-mix(in srgb, var(--ryu-shadow) 60%, transparent)', color: 'var(--ryu-on-image)', fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 4, fontFamily: 'monospace' }}>
-            P{String(spread * 2 + 1).padStart(2, '0')}{leftLeaf?.spreadSide ? ' L' : ''}
-          </div>
-          {flipping && direction === 'prev' && showNext && ghostLeaf && (
-            <div className="curl-back" style={{ position: 'absolute', inset: 0, zIndex: 2, transformOrigin: 'right center' }}>
-              <div style={{
-                position: 'absolute', inset: 0,
-                backgroundImage: `url(${ghostLeaf.preview})`,
-                backgroundSize: ghostLeaf.spreadSide ? '200% 100%' : 'contain',
-                backgroundPosition: ghostLeaf.spreadSide === 'left' ? 'left center' : ghostLeaf.spreadSide === 'right' ? 'right center' : 'center center',
-                backgroundRepeat: 'no-repeat',
-              }} />
-            </div>
-          )}
-        </div>
-
-          <div style={{ width: 8, flexShrink: 0, background: 'linear-gradient(to right, var(--ryu-surface-2) 0%, var(--ryu-border) 30%, var(--ryu-border) 70%, var(--ryu-surface-2) 100%)', boxShadow: '-3px 0 10px color-mix(in srgb, var(--ryu-shadow) 60%, transparent), 3px 0 10px color-mix(in srgb, var(--ryu-shadow) 60%, transparent)', zIndex: 3 }} />
-
-          <div style={{ position: 'relative', width: PAGE_W, height: PAGE_H, background: 'var(--ryu-surface-3)', borderRadius: '0 6px 6px 0', overflow: 'hidden', flexShrink: 0 }}>
-            {rightLeaf ? (
-              <div style={{
-                position: 'absolute', inset: 0,
-                backgroundImage: `url(${rightLeaf.preview})`,
-                backgroundSize: rightLeaf.spreadSide ? '200% 100%' : 'contain',
-                backgroundPosition: rightLeaf.spreadSide === 'left' ? 'left center' : rightLeaf.spreadSide === 'right' ? 'right center' : 'center center',
-                backgroundRepeat: 'no-repeat',
-              }} />
-            ) : (
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ryu-text-3)', fontSize: 13 }}>End of chapter</div>
-            )}
-            {rightLeaf && (
-              <div style={{ position: 'absolute', bottom: 8, right: 10, background: 'color-mix(in srgb, var(--ryu-shadow) 60%, transparent)', color: 'var(--ryu-on-image)', fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 4, fontFamily: 'monospace' }}>
-                P{String(spread * 2 + 2).padStart(2, '0')}{rightLeaf.spreadSide ? ' R' : ''}
-              </div>
-            )}
-            {flipping && direction === 'next' && showNext && ghostLeaf && (
-              <div className="curl-forward" style={{ position: 'absolute', inset: 0, zIndex: 2, transformOrigin: 'left center' }}>
-                <div style={{
-                  position: 'absolute', inset: 0,
-                  backgroundImage: `url(${ghostLeaf.preview})`,
-                  backgroundSize: ghostLeaf.spreadSide ? '200% 100%' : 'contain',
-                  backgroundPosition: ghostLeaf.spreadSide === 'left' ? 'left center' : ghostLeaf.spreadSide === 'right' ? 'right center' : 'center center',
-                  backgroundRepeat: 'no-repeat',
-                }} />
-              </div>
-            )}
-          </div>
-
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginTop: 18 }}>
-          <button onClick={() => go('prev')} disabled={spread === 0 || flipping}
-            className="max-md:min-h-11"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 20px', borderRadius: 8, background: spread === 0 ? 'var(--ryu-surface-2)' : 'var(--ryu-surface-1)', color: spread === 0 ? 'var(--ryu-text-3)' : 'var(--ryu-text-2)', border: '1px solid var(--ryu-border)', fontSize: 13, fontWeight: 600, cursor: spread === 0 || flipping ? 'not-allowed' : 'pointer', transition: 'background 150ms ease' }}>
-            <ChevronLeft size={15} /> Prev
-          </button>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            {Array.from({ length: totalSpreads }).map((_, i) => (
-              <button key={i}
-                onClick={() => { if (!flipping && i !== spread) { setDirection(i > spread ? 'next' : 'prev'); setSpread(i) } }}
-                style={{ width: i === spread ? 20 : 6, height: 6, borderRadius: 99, background: i === spread ? 'var(--ryu-primary)' : 'var(--ryu-border)', border: 'none', cursor: 'pointer', transition: 'all 200ms ease', padding: 0 }} />
-            ))}
-          </div>
-          <button onClick={() => go('next')} disabled={spread === totalSpreads - 1 || flipping}
-            className="max-md:min-h-11"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 20px', borderRadius: 8, background: spread === totalSpreads - 1 ? 'var(--ryu-surface-2)' : 'var(--ryu-primary)', color: spread === totalSpreads - 1 ? 'var(--ryu-text-3)' : 'var(--ryu-on-primary)', border: `1px solid ${spread === totalSpreads - 1 ? 'var(--ryu-border)' : 'var(--ryu-primary-deep)'}`, fontSize: 13, fontWeight: 600, cursor: spread === totalSpreads - 1 || flipping ? 'not-allowed' : 'pointer', transition: 'background 150ms ease' }}>
-            Next <ChevronRight size={15} />
-          </button>
-        </div>
-
-      </div>
-    </>
-  )
+  if (!pages.length) return <p className="py-8 text-center">No pages uploaded</p>
+  return <FlipReader preview pages={previewPages} />
 }
 
- 
 export default function Step3({ seriesData, uploadedPages, saving, hasSavedRows, onBack, onSaveDraft, onPublish }: Step3Props) {
   const [mode, setMode] = useState<'scroll' | 'flip'>('scroll')
   const publishing = saving !== null
@@ -235,7 +82,7 @@ export default function Step3({ seriesData, uploadedPages, saving, hasSavedRows,
     <>
       <div className="flex max-lg:flex-col max-lg:items-stretch! flex-1 min-h-0 overflow-y-auto gap-6 px-8 max-md:px-4 pb-4 max-w-8xl mx-auto w-full" style={{ alignItems: 'flex-start' }}>
  
-        <div className="flex-1 max-lg:flex-none space-y-5">
+        <div className="min-w-0 flex-1 max-lg:flex-none space-y-5">
 
           {hasSavedRows && !publishing && pendingCount > 0 && (
             <div role="alert" style={{ padding: '12px 14px', borderRadius: 10, border: '1px solid var(--ryu-danger-border)', background: 'var(--ryu-surface-1)', fontSize: 12.5, color: 'var(--ryu-text)', lineHeight: 1.5 }}>
@@ -256,12 +103,12 @@ export default function Step3({ seriesData, uploadedPages, saving, hasSavedRows,
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 6, padding: 4, borderRadius: 10, background: 'var(--ryu-surface-2)', border: '1px solid var(--ryu-border)' }}>
-                <button onClick={() => setMode('scroll')}
+                <button type="button" aria-pressed={mode === 'scroll'} onClick={() => setMode('scroll')}
                   className="max-md:min-h-11"
                   style={{ padding: '6px 16px', borderRadius: 7, fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer', transition: 'all 150ms ease', background: mode === 'scroll' ? 'var(--ryu-primary)' : 'transparent', color: mode === 'scroll' ? 'var(--ryu-on-primary)' : 'var(--ryu-text-2)' }}>
                   Scroll
                 </button>
-                <button onClick={() => setMode('flip')}
+                <button type="button" aria-pressed={mode === 'flip'} onClick={() => setMode('flip')}
                   className="max-md:min-h-11"
                   style={{ padding: '6px 16px', borderRadius: 7, fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer', transition: 'all 150ms ease', background: mode === 'flip' ? 'var(--ryu-primary)' : 'transparent', color: mode === 'flip' ? 'var(--ryu-on-primary)' : 'var(--ryu-text-2)' }}>
                   Flip
@@ -272,7 +119,7 @@ export default function Step3({ seriesData, uploadedPages, saving, hasSavedRows,
             <div style={{ marginBottom: 10, fontSize: 11, color: 'var(--ryu-text-3)', fontFamily: 'monospace' }}>
               {mode === 'scroll'
                 ? '↕ Scroll mode: pages stacked vertically, like Webtoon'
-                : '⇆ Flip mode: 2 pages side by side, like an open book'}
+                : 'Drag a corner, tap a side or use the arrows to turn pages.'}
             </div>
  
             {mode === 'scroll'

@@ -17,6 +17,8 @@ const footerLinks = [
   { label: 'Home',          href: '/' },
   { label: 'Comics',        href: '/comics' },
   { label: 'Illustrations', href: '/posts' },
+  // no preload, same as the navbar
+  { label: 'Install',       href: '/install', prefetch: false },
   { label: 'Support',       href: '/donate' },
 ]
 
@@ -70,6 +72,7 @@ export default function Footer({
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={link.prefetch}
                 className="font-reader transition-colors"
                 style={{ fontSize: 13, color: 'var(--ryu-text-3)' }}
                 onMouseEnter={e => (e.currentTarget.style.color = 'var(--ryu-primary)')}

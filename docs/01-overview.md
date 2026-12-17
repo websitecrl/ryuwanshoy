@@ -21,9 +21,10 @@ Ryuwanshoy is a comic / manhwa publishing site for a single Filipino creator. It
 | Bookmarks | Series bookmarks stored locally, listed at `/bookmarks` |
 | Age gate | Self-reported 13 / 16–17 / 18 selection; listings are filtered by each series' `min_age` |
 | Dark mode | Site-wide toggle, remembered, no flash on load |
-| Live updates | Home and illustrations pages subscribe to Supabase Realtime |
-| Donate | `/donate` with Ko-fi/Patreon/PayPal links from settings, plus an FAQ |
-| Early Access signup | `/early-access` — reCAPTCHA-protected email list. **Currently disabled by flag.** |
+| Fresh content | Every admin save clears the page cache, so the next page load shows it. No realtime on public pages |
+| Install guide | `/install` shows how to add the site to an Android or iPhone home screen; `public/manifest.webmanifest` supplies the name, icons and colors. No service worker, so no offline reading |
+| Donate | `/donate` with Ko-fi and Patreon links from settings, plus an FAQ |
+| Early Access signup | `/early-access` — reCAPTCHA-protected email list. **Currently disabled by flag** (the page returns 404). |
 | SEO | Per-page metadata, Open Graph/Twitter cards, `sitemap.xml`, `robots.txt` |
 
 ### Admin side
@@ -46,7 +47,7 @@ Ryuwanshoy is a comic / manhwa publishing site for a single Filipino creator. It
 
 | Layer | Tool | Notes |
 |-------|------|-------|
-| Framework | **Next.js 16.2** (App Router, Turbopack in dev, webpack for the production build) | `package.json` `build` = `next build --webpack` |
+| Framework | **Next.js 16.4** (App Router, Turbopack in dev, webpack for the production build) | `package.json` `build` = `next build --webpack` |
 | UI runtime | **React 19.2** | |
 | Language | **TypeScript 5**, `strict` + `noUncheckedIndexedAccess` | Path alias `@/*` → `src/*` |
 | Styling | **Tailwind CSS 4** + CSS custom properties (`--ryu-*`) | Tokens in `src/app/globals.css` |
@@ -57,13 +58,11 @@ Ryuwanshoy is a comic / manhwa publishing site for a single Filipino creator. It
 | Toasts | `sonner` | |
 | Database & Auth | **Supabase** (`@supabase/ssr`, `@supabase/supabase-js`) | Postgres + Auth + Realtime |
 | File storage | **Cloudflare R2** via `aws4fetch` | S3-compatible, SigV4-signed `fetch` |
-| Hosting | **Cloudflare Workers** via `@opennextjs/cloudflare` + `wrangler` | See [Deployment](./13-deployment-and-operations.md) |
+| Hosting | **Cloudflare Workers** via `@opennextjs/cloudflare` + `wrangler` | Steps in the root `README.md` → Deploy |
 | Monitoring | Cloudflare Workers Logs + Traces | Server side only; see [Architecture → Monitoring](./03-architecture.md#monitoring) |
 | Bot protection | Google reCAPTCHA v2 (`react-google-recaptcha`) | Early Access form only |
 | Email list | Mailchimp REST (optional) | Fire-and-forget sync on signup |
 | Lint/format | ESLint 9 (`eslint-config-next`), Prettier 3 | |
-
-Installed but **not used** by application code: `leo-profanity`, `date-fns`, `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `@cf-wasm/photon` (only referenced by an unused file). See [Known issues](./14-known-issues-and-roadmap.md#unused-dependencies).
 
 ## High-level architecture
 
@@ -95,12 +94,12 @@ flowchart LR
     R -->|fetch| API
     A -->|fetch| API
     A -->|sign in| AU
-    P -->|session client, RLS| DB
-    P -->|service-role client| DB
+    P -->|public client, RLS, cached| DB
+    P -->|session client, admin + bookmarks| DB
     API -->|service-role client| DB
     API -->|aws4fetch PUT/DELETE/LIST| PUB
     API -->|presign| EA
-    R -->|WebSocket| RT
+    A -->|WebSocket| RT
     R -->|img src| PUB
 ```
 
@@ -109,29 +108,28 @@ flowchart LR
 ```
 .
 ├── docs/                    ← you are here
-├── public/                  Static images (logo.png, Rlogo.png, login.png, pen.png, pipilabu.png)
+├── public/                  Static files: manifest.webmanifest, app-192.png, app-512.png, og-default.png, pipilabu.png, login.png
 ├── src/
 │   ├── middleware.ts        Session refresh + /admin and admin-API gate
 │   ├── app/                 Routes (App Router)
 │   │   ├── layout.tsx       Root layout: font, theme init script, AgeGate, Navbar/Footer
 │   │   ├── globals.css      Design tokens + Tailwind 4 setup
-│   │   ├── page.tsx         Home
+│   │   ├── (home)/          Home page and its loading skeleton
 │   │   ├── (components)/    Client halves of Home and Posts pages
 │   │   ├── comics/          Catalogue, series detail, chapter reader
-│   │   ├── posts/ bookmarks/ donate/ early-access/
+│   │   ├── posts/ bookmarks/ install/ donate/ feedback/ early-access/
 │   │   ├── admin/           Dashboard and all admin pages
 │   │   ├── api/             Route handlers (see API reference)
-│   │   └── robots.ts sitemap.ts error.tsx not-found.tsx loading.tsx
+│   │   └── apple-icon.png robots.ts sitemap.ts error.tsx global-error.tsx not-found.tsx
 │   ├── components/
 │   │   ├── ui/              shadcn-style primitives
-│   │   ├── shared/          Navbar, Footer, AgeGate, SeriesHeader, ChapterList, ThemeToggle…
-│   │   ├── reader/          ReaderShell, ScrollReader, FlipReader, ReaderTopBar, PostModal, SeriesComments
-│   │   └── admin/           Sidebar, Dashboard*, HeroBannerManager, NotificationBell
-│   │       └── reader/      Public-facing home/catalogue components (see note in Components doc)
-│   ├── hooks/               useRyuTheme
-│   ├── lib/                 supabase clients, r2, auth, rate-limit, theme, image helpers…
+│   │   ├── shared/          Navbar, Footer, AgeGate, SiteLogo, Wordmark, MovingBackdrop, SeriesHeader…
+│   │   ├── reader/          HeroBanner, PreviewShelf, SeriesGrid, ReaderShell, ScrollReader, FlipReader, PostModal…
+│   │   └── admin/           Sidebar, Dashboard*, HeroBannerManager, NotificationBell, DeleteButton
+│   ├── hooks/               useRyuTheme, useSavedAge, useReducedMotion, useComments
+│   ├── lib/                 supabase clients, cache, r2, require-admin, rate-limit-cf, theme, image helpers…
 │   └── types/               database.ts (generated), reader.ts
-├── supabase/                Only `.temp/` (CLI link info) is tracked — no migrations in the repo
+├── supabase/                schema.sql + migrations (applied migrations are never edited)
 ├── next.config.ts           Headers/CSP, images
 ├── open-next.config.ts      OpenNext (Cloudflare) config
 ├── wrangler.jsonc           Worker name, bindings, observability
@@ -148,7 +146,7 @@ flowchart LR
 | **Spread** | A landscape page meant to be read as two facing pages (`pages.is_spread`). |
 | **Post / Illustration** | A standalone image outside the chapter structure (`posts`). Types: sketch, drawing, meme, other. In the admin UI they are called *Illustrations*. |
 | **Hero slide** | A homepage carousel banner (`hero_slides`), max 5, optionally linked to a series and chapter. |
-| **Draft** | Unpublished content. For series: `is_published = false`. For chapters: `is_published = false` and/or `is_draft = true` (see [Database](./06-database.md#draft-vs-published)). |
+| **Draft** | Unpublished content. For series: `is_published = false`. For chapters: `is_published = false` and/or `is_draft = true` (rule in `src/lib/drafts.ts`). |
 | **Early Access (EA)** | A planned feature: chapters gated behind a private R2 bucket and an entitlement check. The rule for *who* gets access is not decided; the feature is disabled. |
 | **Age gate** | A self-reported age band stored as `ryu-age`; series with a higher `min_age` are hidden from listings. |
 | **`--ryu-*` tokens** | The project's CSS custom properties. All colours must come from them. |
