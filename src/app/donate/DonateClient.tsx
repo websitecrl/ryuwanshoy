@@ -8,14 +8,17 @@ import Image from 'next/image'
 import { Heart } from 'lucide-react'
 import type { DonationSettings } from '@/lib/settings'
 
+const KOFI_COLOR = '#D4537E'
+const PATREON_COLOR = '#000000'
+
 const FAQ_ITEMS = [
   {
     q: 'Do I have to pay to read?',
     a: "Nope, never. Everything here is free, full resolution, no paywall, no ads. Supporting is just for folks who want to leave something in the tip jar. That's really all it is.",
   },
   {
-    q: 'What do I get for supporting monthly?',
-    a: "You'll get chapters about a week before everyone else, access to the WIP feed where I post rough pages and process shots, and a small credit on the back matter page if you'd like one.",
+    q: 'Can I support Ryu monthly?',
+    a: 'Monthly memberships aren’t available yet.',
   },
   {
     q: 'Where does the money actually go?',
@@ -29,7 +32,7 @@ function KofiCard({ url }: { url: string }) {
       className="flex flex-col overflow-hidden rounded-xl"
       style={{ border: '0.5px solid var(--ryu-border)', background: 'var(--ryu-surface-1)' }}
     >
-      <div className="flex items-center gap-3 px-6 py-5" style={{ background: '#D4537E' }}>
+      <div className="flex items-center gap-3 px-6 py-5" style={{ background: KOFI_COLOR }}>
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center"
           style={{ background: 'rgba(255,255,255,0.18)' }}
@@ -43,15 +46,14 @@ function KofiCard({ url }: { url: string }) {
           >
             KO-FI
           </h3>
-          <p className="text-[11px] text-white opacity-85">One-time coffee · monthly memberships</p>
+          <p className="text-[11px] text-white opacity-85">One-time tip</p>
         </div>
       </div>
 
       <div className="flex flex-col justify-between gap-5 p-6 flex-1">
         <div className="flex flex-col gap-5">
           <p className="text-sm leading-relaxed" style={{ color: 'var(--ryu-text-2)' }}>
-            The simplest way to say thanks. Buy a coffee, or become a monthly supporter
-            to get early-access chapter previews and the occasional process post.
+            Buy Ryu a coffee to say thanks and help keep the comics going.
           </p>
 
           <div className="flex justify-center py-4">
@@ -74,15 +76,8 @@ function KofiCard({ url }: { url: string }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-lg text-white transition-opacity hover:opacity-90"
-          style={{
-            background:    '#D4537E',
-            fontFamily:    "var(--font-fredoka), sans-serif",
-            fontWeight:    600,
-            letterSpacing: '0.02em',
-            fontSize:      15,
-            padding:       '12px 0',
-          }}
+          className="ryu-button text-sm"
+          style={{ backgroundColor: KOFI_COLOR, color: '#fff' }}
         >
           <SiKofi size={16} color="#fff" />
           BUY RYU A COFFEE
@@ -98,7 +93,7 @@ function PatreonCard({ url }: { url: string }) {
       className="flex flex-col overflow-hidden rounded-xl"
       style={{ border: '0.5px solid var(--ryu-border)', background: 'var(--ryu-surface-1)' }}
     >
-      <div className="flex items-center gap-3 px-6 py-5" style={{ background: '#000000' }}>
+      <div className="flex items-center gap-3 px-6 py-5" style={{ background: PATREON_COLOR }}>
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center"
           style={{ background: 'rgba(255,255,255,0.18)' }}
@@ -112,15 +107,14 @@ function PatreonCard({ url }: { url: string }) {
           >
             PATREON
           </h3>
-          <p className="text-[11px] text-white opacity-85">Monthly membership · pick a tier</p>
+          <p className="text-[11px] text-white opacity-85">Creator page</p>
         </div>
       </div>
 
       <div className="flex flex-col justify-between gap-5 p-6 flex-1">
         <div className="flex flex-col gap-5">
           <p className="text-sm leading-relaxed" style={{ color: 'var(--ryu-text-2)' }}>
-            Support Ryu every month and unlock the good stuff: early chapters,
-            high-res art, and behind-the-scenes process posts.
+            Visit Ryu’s Patreon page. Paid memberships aren’t open yet.
           </p>
 
           <div className="flex justify-center py-4">
@@ -137,18 +131,11 @@ function PatreonCard({ url }: { url: string }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-lg text-white transition-opacity hover:opacity-90"
-          style={{
-            background:    '#000000',
-            fontFamily:    "var(--font-fredoka), sans-serif",
-            fontWeight:    600,
-            letterSpacing: '0.02em',
-            fontSize:      15,
-            padding:       '12px 0',
-          }}
+          className="ryu-button text-sm"
+          style={{ backgroundColor: PATREON_COLOR, color: '#fff' }}
         >
           <SiPatreon size={16} color="#fff" />
-          BECOME A PATREON
+          VISIT PATREON
         </a>
       </div>
     </div>
@@ -161,6 +148,8 @@ function FAQItem({ q, a }: { q: string; a: string }) {
   return (
     <div style={{ borderBottom: '0.5px solid var(--ryu-border)' }}>
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between gap-4 py-3 text-left text-sm font-semibold"
         style={{ background: 'none', border: 'none', color: 'var(--ryu-text)', fontFamily: "var(--font-fredoka), sans-serif", cursor: 'pointer' }}
