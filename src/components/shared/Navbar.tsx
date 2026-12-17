@@ -12,7 +12,8 @@ const navLinks = [
   { label: 'Home', href: '/', icon: House },
   { label: 'Comics', href: '/comics', icon: BookOpen },
   { label: 'Illustrations', href: '/posts', icon: Palette },
-  { label: 'Install', href: '/install', icon: Download },
+  // few readers open it -> no preload (each one costs Worker requests, docs/caching.md)
+  { label: 'Install', href: '/install', icon: Download, prefetch: false },
 ]
 
 type NavbarProps = {
@@ -24,10 +25,11 @@ export default function Navbar({ siteTitle }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
 
-  const links = navLinks.map(({ label, href, icon: Icon }) => (
+  const links = navLinks.map(({ label, href, icon: Icon, prefetch }) => (
     <Link
       key={href}
       href={href}
+      prefetch={prefetch}
       onClick={closeMenu}
       className="ryu-nav-item"
       aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined}

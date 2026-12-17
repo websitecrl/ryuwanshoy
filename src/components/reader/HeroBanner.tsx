@@ -38,6 +38,8 @@ type Release = {
 
 type Props = { slides: HeroSlide[]; siteName: string; latest?: Release }
 
+// links here use prefetch={false}: the carousel swaps them on a timer, and an
+// open tab would preload every slide again each 5 minutes (docs/caching.md)
 function ComicBook({ release, href }: { release: Release; href: string }) {
   const cover = release.series?.cover_image
   const [failed, setFailed] = useState(false)
@@ -45,6 +47,7 @@ function ComicBook({ release, href }: { release: Release; href: string }) {
     <Link
       className={styles.stage}
       href={href}
+      prefetch={false}
       aria-label={`Read ${release.series?.title}, chapter ${release.chapter_number}`}
     >
       <Sparkle className="absolute left-[12%] top-[30%] size-[10%]" fill="var(--ryu-paper)" />
@@ -120,13 +123,17 @@ export default function HeroBanner({ slides, siteName, latest }: Props) {
           </p>
         )}
         <div className="mt-1 flex flex-wrap max-sm:[&>a]:w-full justify-center gap-3 text-sm sm:gap-4 sm:text-base md:justify-start">
-          <Link href={href} className="ryu-button group">
+          <Link href={href} prefetch={false} className="ryu-button group">
             <BookOpen size={18} />
             {series ? (chapter ? 'Read now' : 'View series') : 'Browse comics'}
             <ArrowRight size={17} className="motion-safe:group-hover:translate-x-1" />
           </Link>
           {release && series && (
-            <Link href={`/comics/${series.slug}`} className="ryu-button ryu-button--yellow">
+            <Link
+              href={`/comics/${series.slug}`}
+              prefetch={false}
+              className="ryu-button ryu-button--yellow"
+            >
               View series
             </Link>
           )}

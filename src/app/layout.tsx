@@ -12,6 +12,8 @@ import { AGE_INIT_SCRIPT } from '@/lib/age'
 // metadataBase -> absolute og:image URLs. a page that sets openGraph replaces this object -> list its images
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://ryuwanshoy.com'),
+  // file in public/ -> static asset, free. src/app/manifest.ts would run the Worker on every page load
+  manifest: '/manifest.webmanifest',
   openGraph: {
     images: [{ url: '/og-default.png', width: 1200, height: 630 }],
   },
