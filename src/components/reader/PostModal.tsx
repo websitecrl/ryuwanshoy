@@ -8,7 +8,9 @@ import { timeAgo } from '@/lib/time'
 import { v4 as uuidv4 } from 'uuid'
 import { toast } from 'sonner'
 import { toastRateLimited } from '@/lib/rate-limit-toast'
-import { getToken, getTokenMap, saveToken } from '@/lib/comment-tokens'
+import { getToken, saveToken } from '@/lib/comment-tokens'
+import { useOwnCommentIds } from '@/hooks/useOwnCommentIds'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 type Post = {
   id: string
@@ -328,13 +330,14 @@ export default function PostModal({ post, onClose }: Props) {
   const [likeLoading, setLikeLoading] = useState(false)
   const [justLiked, setJustLiked] = useState(false)
   const likeRequestInFlightRef = useRef(false)
-  const [reduceMotion, setReduceMotion] = useState(false)
+  // reduced motion -> no like animation
+  const reduceMotion = useReducedMotion()
   // newest 30 top-level -> shown oldest first (chat)
   const thread = useComments<Comment>({ postId: post.id })
   const [content, setContent] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
-  const [ownIds, setOwnIds] = useState<Set<string>>(new Set())
+  const ownIds = useOwnCommentIds()
   const commentsEndRef = useRef<HTMLDivElement>(null)
   const commentsListRef = useRef<HTMLDivElement>(null)
   // saved before "Show older" prepends
@@ -368,10 +371,6 @@ export default function PostModal({ post, onClose }: Props) {
   }
 
   useEffect(() => {
-    setOwnIds(new Set(Object.keys(getTokenMap())))
-  }, [])
-
-  useEffect(() => {
     const likeToken = getLikeToken()
     fetch(`/api/likes?post_id=${post.id}&like_token=${likeToken}`)
       .then(r => {
@@ -398,15 +397,6 @@ export default function PostModal({ post, onClose }: Props) {
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
-  }, [])
-
-  // reduced motion -> no like animation
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReduceMotion(mq.matches)
-    const onChange = (e: MediaQueryListEvent) => setReduceMotion(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
   }, [])
 
   /** optimistic: flip -> request -> reconcile; ref blocks double taps */
@@ -486,7 +476,6 @@ export default function PostModal({ post, onClose }: Props) {
 
       if (data.id && data.edit_token) {
         saveToken(data.id, data.edit_token)
-        setOwnIds(prev => new Set([...prev, data.id]))
       }
 
       thread.add(data)
@@ -525,7 +514,6 @@ export default function PostModal({ post, onClose }: Props) {
   function handleReplyPosted(reply: Comment & { edit_token: string }) {
     if (reply.id && reply.edit_token) {
       saveToken(reply.id, reply.edit_token)
-      setOwnIds(prev => new Set([...prev, reply.id]))
     }
     thread.add(reply)
   }

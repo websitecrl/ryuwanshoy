@@ -2,10 +2,10 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
 import { Bookmark, BookImage } from 'lucide-react'
 import type { Database } from '@/types/database'
-import { getBookmarkMap, setSeriesBookmarked } from '@/lib/bookmarks'
+import { setSeriesBookmarked } from '@/lib/bookmarks'
+import { useBookmarkMap } from '@/hooks/useBookmarks'
 
 type Series = Database['public']['Tables']['series']['Row']
 
@@ -17,16 +17,11 @@ interface SeriesCardProps {
 }
 
 export default function SeriesCard({ series, chapterCount, riseIndex = 0 }: SeriesCardProps) {
-  const [bookmarked, setBookmarked] = useState(false)
+  const bookmarked = useBookmarkMap()?.[series.id] === true
 
-  useEffect(() => {
-    setBookmarked(getBookmarkMap()[series.id] === true)
-  }, [series.id])
-
+  // save -> storage event -> every card/header/badge re-reads
   function toggleBookmark() {
-    const next = !bookmarked
-    setSeriesBookmarked(series.id, next)
-    setBookmarked(next)
+    setSeriesBookmarked(series.id, !bookmarked)
   }
 
   const chapterLabel = chapterCount === 1 ? '1 chapter' : `${chapterCount} chapters`

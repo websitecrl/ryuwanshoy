@@ -1,11 +1,13 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { Star } from 'lucide-react'
-import type { ChapterWithPageCount, ReadingProgress } from '@/types/reader'
+import type { ChapterWithPageCount } from '@/types/reader'
 import ContinueReadingBar from './ContinueReadingBar'
 import { formatDate } from '@/lib/time'
+import { useLocalStorageSnapshot } from '@/hooks/useLocalStorage'
+import { useReadingProgress } from '@/hooks/useReadingProgress'
 
 type Props = {
   chapters: ChapterWithPageCount[]
@@ -162,40 +164,35 @@ export default function ChapterList({
 }: Props) {
   const [activeTab, setActiveTab]         = useState<Tab>('chapters')
   const [sortOrder, setSortOrder]         = useState<SortOrder>('desc')
-  const [chapterStates, setChapterStates] = useState<Record<string, ChapterReadState>>({})
   const chapterIds = useMemo(() => chapters.map(c => c.id), [chapters])
+  const progress = useReadingProgress(seriesId, chapterIds)
 
-  // read states from localStorage
-  useEffect(() => {
-    try {
-      const progressRaw = localStorage.getItem(`reading-progress-${seriesId}`)
-      const progress = progressRaw
-        ? (JSON.parse(progressRaw) as ReadingProgress)
-        : null
+  // one '1'/'0' per chapter (ch-done-{id}); a string so unchanged flags don't re-render
+  const readDone = useLocalStorageSnapshot(
+    useCallback(
+      () => chapters.map(ch => (localStorage.getItem(`ch-done-${ch.id}`) === 'true' ? '1' : '0')).join(''),
+      [chapters]
+    )
+  )
 
-      const states: Record<string, ChapterReadState> = {}
-
-      for (const ch of chapters) {
-        const isDone = localStorage.getItem(`ch-done-${ch.id}`) === 'true'
-
-        if (isDone) {
-          states[ch.id] = { state: 'read' }
-        } else if (progress?.chapterId === ch.id) {
-          states[ch.id] = {
-            state: 'reading',
-            currentPage: progress.currentPage,
-            totalPages: progress.totalPages,
-          }
-        } else {
-          states[ch.id] = { state: 'unread' }
+  // not read yet or unreadable -> all unread
+  const chapterStates = useMemo(() => {
+    const states: Record<string, ChapterReadState> = {}
+    chapters.forEach((ch, i) => {
+      if (readDone?.[i] === '1') {
+        states[ch.id] = { state: 'read' }
+      } else if (progress?.chapterId === ch.id) {
+        states[ch.id] = {
+          state: 'reading',
+          currentPage: progress.currentPage,
+          totalPages: progress.totalPages,
         }
+      } else {
+        states[ch.id] = { state: 'unread' }
       }
-
-      setChapterStates(states)
-    } catch {
-      // unreadable -> all unread
-    }
-  }, [seriesId, chapters])
+    })
+    return states
+  }, [chapters, progress, readDone])
 
   const sortedChapters = [...chapters].sort((a, b) =>
     sortOrder === 'asc'

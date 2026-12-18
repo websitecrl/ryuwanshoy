@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { Bookmark } from 'lucide-react'
 import SeriesCard from '@/components/reader/SeriesCard'
 import type { Database } from '@/types/database'
 import { getBookmarkMap, saveBookmarkMap } from '@/lib/bookmarks'
+import { useBookmarkMap } from '@/hooks/useBookmarks'
 import { useMaxAge } from '@/hooks/useSavedAge'
 import { fitsAge } from '@/lib/age'
 
@@ -22,35 +23,23 @@ type Props = {
 }
 
 export default function BookmarksGrid({ series, chapterCounts, seriesLoaded }: Props) {
-  const [bookmarkMap, setBookmarkMap] = useState<Record<string, boolean>>({})
-  const [mounted, setMounted] = useState(false)
+  const bookmarkMap = useBookmarkMap()
   const maxAge = useMaxAge()
 
+  // list loaded -> drop deleted/unpublished; failed -> keep all
   useEffect(() => {
-    setMounted(true)
+    if (!seriesLoaded) return
     const map = getBookmarkMap()
-
-    // list loaded -> drop deleted/unpublished; failed -> keep all
-    if (seriesLoaded) {
-      const live = new Set(series.map(s => s.id))
-      const stale = Object.keys(map).filter(id => !live.has(id))
-      if (stale.length) {
-        for (const id of stale) delete map[id]
-        saveBookmarkMap(map)
-      }
+    const live = new Set(series.map(s => s.id))
+    const stale = Object.keys(map).filter(id => !live.has(id))
+    if (stale.length) {
+      for (const id of stale) delete map[id]
+      saveBookmarkMap(map)
     }
-    setBookmarkMap(map)
-
-    function refresh() {
-      setBookmarkMap(getBookmarkMap())
-    }
-    // same-page bookmark toggles
-    window.addEventListener('storage', refresh)
-    return () => window.removeEventListener('storage', refresh)
   }, [series, seriesLoaded])
 
   // no empty-state flash before localStorage
-  if (!mounted) return null
+  if (!bookmarkMap) return null
 
   // above saved age -> hidden, not unbookmarked (cleanup uses the full list)
   const bookmarked = series.filter(s => bookmarkMap[s.id] === true && fitsAge(s.min_age, maxAge))

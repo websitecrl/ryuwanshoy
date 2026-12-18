@@ -1,9 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import type { ReadingProgress } from '@/types/reader'
+import { useReadingProgress } from '@/hooks/useReadingProgress'
 
 type Props = {
   seriesId: string
@@ -13,30 +12,7 @@ type Props = {
 }
 
 export default function ContinueReadingBar({ seriesId, seriesSlug, chapterIds }: Props) {
-  const [progress, setProgress] = useState<ReadingProgress | null>(null)
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(`reading-progress-${seriesId}`)
-      if (!raw) return
-
-      const parsed = JSON.parse(raw) as ReadingProgress
-
-      // bad shape or unpublished chapter -> drop
-      if (
-        typeof parsed.chapterNumber !== 'number' ||
-        typeof parsed.chapterId !== 'string' ||
-        !chapterIds.includes(parsed.chapterId)
-      ) {
-        localStorage.removeItem(`reading-progress-${seriesId}`)
-        return
-      }
-
-      setProgress(parsed)
-    } catch {
-      localStorage.removeItem(`reading-progress-${seriesId}`)
-    }
-  }, [seriesId, chapterIds])
+  const progress = useReadingProgress(seriesId, chapterIds)
 
   if (!progress) return null
 

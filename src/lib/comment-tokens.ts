@@ -1,5 +1,5 @@
 // edit_token per comment in this browser = proof of ownership. never rename the key
-const TOKEN_STORE = 'ryu.comment.tokens'
+export const TOKEN_STORE = 'ryu.comment.tokens'
 
 /** comment id -> edit_token */
 export function getTokenMap(): Record<string, string> {
@@ -9,11 +9,13 @@ export function getTokenMap(): Record<string, string> {
   } catch { return {} }
 }
 
+/** save -> same-page storage event -> useOwnCommentIds updates */
 export function saveToken(commentId: string, token: string) {
   try {
     const map = getTokenMap()
     map[commentId] = token
     localStorage.setItem(TOKEN_STORE, JSON.stringify(map))
+    window.dispatchEvent(new Event('storage'))
   } catch {
   }
 }
