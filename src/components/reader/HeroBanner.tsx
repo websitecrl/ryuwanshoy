@@ -11,7 +11,6 @@ import {
   Palette,
   Star,
   Sparkle,
-  Zap,
   Pause,
   Play,
 } from 'lucide-react'
@@ -50,13 +49,21 @@ function ComicBook({ release, href }: { release: Release; href: string }) {
       prefetch={false}
       aria-label={`Read ${release.series?.title}, chapter ${release.chapter_number}`}
     >
-      <Sparkle className="absolute left-[12%] top-[30%] size-[10%]" fill="var(--ryu-paper)" />
-      <Sparkle className="absolute right-[13%] bottom-[24%] size-[8%]" fill="var(--ryu-paper)" />
-      <Zap
-        className="absolute right-[14%] top-[15%] size-[13%] rotate-12"
-        fill="var(--ryu-primary)"
+      <Sparkle
+        className={`${styles.sparkle} left-[12%] top-[30%] size-[10%]`}
+        fill="var(--ryu-paper)"
+        strokeWidth={1.5}
+      />
+      <Sparkle
+        className={`${styles.sparkle} right-[13%] bottom-[24%] size-[8%] [animation-delay:-1.3s]`}
+        fill="var(--ryu-paper)"
+        strokeWidth={1.5}
       />
       <div className={styles.volume}>
+        {/* "new!" sticker slapped on the cover's top corner; tilts with the book */}
+        <span aria-hidden="true" className={styles.sticker}>
+          <span className="font-comic">!!</span>
+        </span>
         <div className={styles.cover}>
           {cover && !failed ? (
             <Image src={cover} fill priority alt="" onError={() => setFailed(true)} />
@@ -94,6 +101,40 @@ export default function HeroBanner({ slides, siteName, latest }: Props) {
     ? `/comics/${series.slug}${chapter ? '/' + chapter.chapter_number : ''}`
     : '/comics'
   const headline = release?.title ?? slide?.headline
+
+  const visuals = [
+    ...(latest
+      ? [
+          {
+            key: latest.id,
+            node: (
+              <ComicBook
+                release={latest}
+                href={
+                  latest.series
+                    ? `/comics/${latest.series.slug}/${latest.chapter_number}`
+                    : '/comics'
+                }
+              />
+            ),
+          },
+        ]
+      : []),
+    ...visibleSlides.map((s, i) => ({
+      key: s.id,
+      node: s.banner_image ? (
+        <Image
+          src={s.banner_image}
+          alt={s.headline ?? s.series?.title ?? ''}
+          fill
+          priority={!latest && i === 0}
+          className="bg-ryu-on-primary object-contain"
+        />
+      ) : (
+        <SiteLogo className="size-36 -rotate-6 shadow-[4px_5px_var(--ryu-on-primary)]" />
+      ),
+    })),
+  ]
 
   return (
     <section
@@ -175,18 +216,20 @@ export default function HeroBanner({ slides, siteName, latest }: Props) {
         )}
       </div>
       <div className="ryu-burst relative order-first flex h-[clamp(14rem,55vw,19rem)] items-center justify-center overflow-hidden border-b-2 border-ryu-ink md:order-last md:h-auto md:min-h-[clamp(19rem,29vw,28rem)] md:border-b-0 md:border-l-2">
-        {release ? (
-          <ComicBook release={release} href={href} key={release.id} />
-        ) : slide?.banner_image ? (
-          <Image
-            key={slide.id}
-            src={slide.banner_image}
-            alt={slide.headline ?? series?.title ?? ''}
-            fill
-            priority
-            className="motion-fade bg-ryu-on-primary object-contain"
-          />
-        ) : (
+        {/* every slide stays mounted and cross-fades, so a change never
+            flashes a blank or half-loaded frame */}
+        {visuals.map(({ key, node }, i) => (
+          <div
+            key={key}
+            inert={i !== current}
+            className={`absolute inset-0 grid place-items-center transition-opacity duration-500 ease-out motion-reduce:transition-none ${
+              i === current ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            {node}
+          </div>
+        ))}
+        {!count && (
           <SiteLogo className="size-36 -rotate-6 shadow-[4px_5px_var(--ryu-on-primary)]" />
         )}
       </div>

@@ -25,10 +25,7 @@ export default function PreviewShelf({
   return (
     <section className="min-w-0">
       <div className="mb-4 flex items-center gap-2.5">
-        <Icon
-          className="shrink-0 text-ryu-primary-deep"
-          fill={comics ? 'var(--ryu-accent-deep)' : 'none'}
-        />
+        <Icon className="shrink-0 text-ryu-primary-deep" />
         <h2 className="font-comic text-xl sm:text-2xl">{title}</h2>
         <Link
           href={comics ? '/comics' : '/posts'}
