@@ -43,7 +43,7 @@ function PhonePreview({ platform, step }: { platform: Platform; step: number }) 
   const ios = platform === 'ios'
   const MenuIcon = ios ? Share : EllipsisVertical
   return (
-    <div aria-hidden="true" className={styles.stage}>
+    <div aria-hidden="true" className={`ryu-burst ${styles.stage}`}>
       <Sparkle className="absolute left-[12%] top-[20%]" size={36} fill="white" />
       <Sparkle className="absolute right-[10%] bottom-[21%]" size={50} fill="white" />
       <div className={styles.phone}>

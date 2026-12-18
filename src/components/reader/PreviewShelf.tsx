@@ -18,18 +18,14 @@ export default function PreviewShelf({
   items: Preview[]
   comics?: boolean
 }) {
+  const Icon = comics ? Zap : Palette
   const title = comics ? 'Latest releases' : 'Illustrations'
   const compact = items.length <= 3
 
   return (
     <section className="min-w-0">
       <div className="mb-4 flex items-center gap-2.5">
-        {/* same ink-outlined orange bolt as the hero's ComicBook */}
-        {comics ? (
-          <Zap className="shrink-0 text-ryu-on-primary" fill="var(--ryu-primary)" strokeWidth={1.5} />
-        ) : (
-          <Palette className="shrink-0 text-ryu-primary-deep" />
-        )}
+        <Icon className="shrink-0 text-ryu-primary-deep" />
         <h2 className="font-comic text-xl sm:text-2xl">{title}</h2>
         <Link
           href={comics ? '/comics' : '/posts'}

@@ -73,7 +73,7 @@ export default function AdminChaptersPage() {
         <div className="max-md:w-full">
           <div className="font-mono-ryu text-[11px] tracking-[0.14em] uppercase mb-2"
             style={{ color: 'var(--ryu-primary-deep)' }}>
-            Admin · {chapters.length} chapter{chapters.length !== 1 ? 's' : ''}
+            {chapters.length} chapter{chapters.length !== 1 ? 's' : ''}
           </div>
           <h1 className="font-heading font-bold leading-tight"
             style={{ fontSize: 38, letterSpacing: -0.8, color: 'var(--ryu-text)' }}>

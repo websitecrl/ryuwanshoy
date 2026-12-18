@@ -268,13 +268,12 @@
   }
 }
 
-/* Shared print details */
+/* Shared print details: flat yellow + halftone dots (no sunburst rays) */
 .ryu-burst, .ryu-panel.ryu-burst {
   background-color: var(--ryu-accent-deep);
   background-image:
-    radial-gradient(color-mix(in srgb, var(--ryu-primary) 40%, transparent) 1px, transparent 1.5px),
-    repeating-conic-gradient(from -5deg at 50% 85%, var(--ryu-paper) 0deg, transparent 10deg 20deg);
-  background-size: 8px 8px, auto;
+    radial-gradient(color-mix(in srgb, var(--ryu-primary) 40%, transparent) 1px, transparent 1.5px);
+  background-size: 8px 8px;
 }
 
 .ryu-panel {

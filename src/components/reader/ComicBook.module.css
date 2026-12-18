@@ -83,6 +83,33 @@
   transform: rotateY(-90deg);
 }
 
+/* die-cut sticker: ink outline, then a paper edge, then a hard shadow */
+.sticker {
+  position: absolute;
+  z-index: 1;
+  top: -5%;
+  right: -15%;
+  display: grid;
+  place-items: center;
+  width: 34%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  border: 2px solid var(--ryu-on-primary);
+  border-radius: 50%;
+  background: var(--ryu-primary);
+  color: var(--ryu-on-primary);
+  box-shadow:
+    0 0 0 4px var(--ryu-paper),
+    3px 4px 0 4px var(--ryu-on-primary);
+  transform: translateZ(8px) rotate(14deg);
+}
+/* cqi measures the sticker itself only from inside it */
+.sticker > span {
+  font-size: 64cqi;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
 .cover {
   position: absolute;
   inset: 0;
