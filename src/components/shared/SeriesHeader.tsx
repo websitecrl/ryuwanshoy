@@ -2,12 +2,14 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Bookmark, Share2, Bell, BookOpen, RotateCcw } from 'lucide-react'
 import { timeAgo } from '@/lib/time'
 import type { Tables } from '@/types/database'
-import type { ReadingProgress } from '@/types/reader'
-import { getBookmarkMap, setSeriesBookmarked } from '@/lib/bookmarks'
+import { setSeriesBookmarked } from '@/lib/bookmarks'
+import { useBookmarkMap } from '@/hooks/useBookmarks'
+import { progressKey, useReadingProgress } from '@/hooks/useReadingProgress'
+import { removeLocalItem } from '@/hooks/useLocalStorage'
 
 type Props = {
   series: Tables<'series'>
@@ -18,59 +20,23 @@ type Props = {
   chapterIds: string[]
 }
 
-// key reading-progress-{seriesId} (shared with ContinueReadingBar, ChapterList)
-function getReadingProgress(seriesId: string, chapterIds: string[]): ReadingProgress | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = localStorage.getItem(`reading-progress-${seriesId}`)
-    if (!raw) return null
-
-    const parsed = JSON.parse(raw) as ReadingProgress
-    if (typeof parsed.chapterNumber !== 'number' || typeof parsed.chapterId !== 'string') {
-      return null
-    }
-    // chapter gone -> no Continue
-    if (!chapterIds.includes(parsed.chapterId)) {
-      localStorage.removeItem(`reading-progress-${seriesId}`)
-      return null
-    }
-    return parsed
-  } catch {
-    return null
-  }
-}
-
 export default function SeriesHeader({
   series,
   lastPublishedAt,
   firstChapterNumber,
   chapterIds,
 }: Props) {
-  const [bookmarked, setBookmarked] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [progress, setProgress] = useState<ReadingProgress | null>(null)
-
-  useEffect(() => {
-    const map = getBookmarkMap()
-    setBookmarked(map[series.id] === true)
-  }, [series.id])
-
-  useEffect(() => {
-    setProgress(getReadingProgress(series.id, chapterIds))
-  }, [series.id, chapterIds])
+  const bookmarked = useBookmarkMap()?.[series.id] === true
+  const progress = useReadingProgress(series.id, chapterIds)
 
   function handleRestart() {
-    try {
-      localStorage.removeItem(`reading-progress-${series.id}`)
-    } catch {}
-    setProgress(null)
+    removeLocalItem(progressKey(series.id))
   }
 
   function toggleBookmark() {
-    const next = !bookmarked
     // also updates BookmarksNavLink/BookmarksGrid
-    setSeriesBookmarked(series.id, next)
-    setBookmarked(next)
+    setSeriesBookmarked(series.id, !bookmarked)
   }
 
   async function handleShare() {

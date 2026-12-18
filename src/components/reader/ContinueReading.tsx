@@ -16,7 +16,7 @@ type ContinueReadingData = {
 }
 
 export default function ContinueReading() {
-  const [mounted, setMounted] = useState(false)
+  // null until the saved entry is checked live (also covers server/hydration)
   const [data, setData] = useState<ContinueReadingData | null>(null)
   // min_age from the same /api/series check
   const [minAge, setMinAge] = useState<number | null>(null)
@@ -29,7 +29,6 @@ export default function ContinueReading() {
   }, [])
 
   useEffect(() => {
-    setMounted(true)
     let entry: ContinueReadingData
     try {
       const raw = localStorage.getItem('continueReading')
@@ -56,7 +55,7 @@ export default function ContinueReading() {
     return () => { cancelled = true }
   }, [forget])
 
-  if (!mounted || !data) return null
+  if (!data) return null
   // above saved age -> hidden, not forgotten
   if (!fitsAge(minAge, maxAge)) return null
 

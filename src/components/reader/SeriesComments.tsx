@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useComments } from '@/hooks/useComments'
 import { Pencil, Trash2, Send, MessageSquare, CornerDownRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { toastRateLimited } from '@/lib/rate-limit-toast'
-import { getToken, getTokenMap, saveToken } from '@/lib/comment-tokens'
+import { getToken, saveToken } from '@/lib/comment-tokens'
+import { useOwnCommentIds } from '@/hooks/useOwnCommentIds'
 import { timeAgo } from '@/lib/time'
 
 
@@ -294,13 +295,7 @@ export default function SeriesComments({ seriesId }: Props) {
   const thread = useComments<Comment>({ seriesId })
   const [submitting, setSubmitting] = useState(false)
   const [content,    setContent]    = useState('')
-  const [ownIds,     setOwnIds]     = useState<Set<string>>(new Set())
-
-  useEffect(() => {
-    const map = getTokenMap()
-    setOwnIds(new Set(Object.keys(map)))
-  }, [])
-
+  const ownIds = useOwnCommentIds()
 
   async function handleSubmit() {
     const trimContent = content.trim()
@@ -322,7 +317,6 @@ export default function SeriesComments({ seriesId }: Props) {
 
       if (data.id && data.edit_token) {
         saveToken(data.id, data.edit_token)
-        setOwnIds(prev => new Set([...prev, data.id]))
       }
 
       setContent('')
@@ -365,7 +359,6 @@ export default function SeriesComments({ seriesId }: Props) {
   function handleReplyPosted(reply: Comment & { edit_token: string }) {
     if (reply.id && reply.edit_token) {
       saveToken(reply.id, reply.edit_token)
-      setOwnIds(prev => new Set([...prev, reply.id]))
     }
     thread.add(reply)
   }

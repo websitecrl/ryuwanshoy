@@ -2,9 +2,8 @@
 
 import { Bookmark } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import type { Database } from "@/types/database";
-import { getBookmarkMap } from "@/lib/bookmarks";
+import { useBookmarkMap } from "@/hooks/useBookmarks";
 import { useMaxAge } from "@/hooks/useSavedAge";
 import { fitsAge } from "@/lib/age";
 
@@ -16,27 +15,14 @@ interface Props {
 }
 
 export default function BookmarksNavLink({ allSeries, className = "" }: Props) {
-  const [bookmarkMap, setBookmarkMap] = useState<Record<string, boolean>>({});
-  const [mounted, setMounted] = useState(false);
+  const bookmarkMap = useBookmarkMap();
   const maxAge = useMaxAge();
 
-  useEffect(() => {
-    setMounted(true);
-    setBookmarkMap(getBookmarkMap());
-
-    function refresh() {
-      setBookmarkMap(getBookmarkMap());
-    }
-    // same-page bookmark toggles
-    window.addEventListener("storage", refresh);
-    return () => window.removeEventListener("storage", refresh);
-  }, []);
+  // no badge until localStorage is read
+  if (!bookmarkMap) return null;
 
   // same rule as /bookmarks
   const count = allSeries.filter((s) => bookmarkMap[s.id] === true && fitsAge(s.min_age, maxAge)).length;
-
-  // no badge until localStorage is read
-  if (!mounted) return null;
 
   return (
     <Link
