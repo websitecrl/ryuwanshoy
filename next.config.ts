@@ -9,6 +9,7 @@ initOpenNextCloudflareForDev();
 // 20261003130000_rewrite_r2_public_urls migration has run and r2.dev public access is disabled.
 const R2_HOST        = 'img.ryuwanshoy.com';
 const LEGACY_R2_HOST = 'pub-5657faa0f50f468797255fb5df45f6ae.r2.dev';
+const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig: NextConfig = {
   images: {
@@ -45,10 +46,12 @@ const nextConfig: NextConfig = {
               "default-src 'self'",
               "base-uri 'self'",
               "form-action 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com",
+              // eval: next dev only (overlay, source maps)
+              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.google.com https://www.gstatic.com`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
-              `img-src 'self' blob: data: https://${R2_HOST} https://${LEGACY_R2_HOST} https://storage.ko-fi.com`,
+              // r2.cloudflarestorage.com: /api/ea-page redirects to a presigned URL on the private EA bucket
+              `img-src 'self' blob: data: https://${R2_HOST} https://${LEGACY_R2_HOST} https://*.r2.cloudflarestorage.com https://storage.ko-fi.com`,
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
               "frame-src https://www.google.com",
             ].join('; '),
