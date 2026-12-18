@@ -5,14 +5,47 @@
   place-items: center;
   perspective: 1000px;
   color: var(--ryu-on-primary);
+  /* flat yellow + halftone dots; no light sunburst behind the book */
   background:
     radial-gradient(
         color-mix(in srgb, var(--ryu-primary) 48%, transparent) 1.1px,
         transparent 1.5px
       )
       0 0 / 8px 8px,
-    repeating-conic-gradient(from 5deg, var(--ryu-accent-deep) 0deg 10deg, transparent 10deg 20deg),
-    radial-gradient(var(--ryu-paper), var(--ryu-accent-deep) 92%);
+    var(--ryu-accent-deep);
+}
+
+.sparkle {
+  position: absolute;
+}
+
+/* twinkle in place: shrink and dim, then flash back a little past full size */
+@media (prefers-reduced-motion: no-preference) {
+  .sparkle {
+    animation: twinkle 2.6s ease-in-out infinite;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+    rotate: 0deg;
+  }
+  40% {
+    scale: 0.6;
+    opacity: 0.45;
+    rotate: -15deg;
+  }
+  55% {
+    scale: 1.15;
+    opacity: 1;
+    rotate: 8deg;
+  }
+  70% {
+    scale: 1;
+    rotate: 0deg;
+  }
 }
 
 .volume {

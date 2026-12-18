@@ -101,48 +101,40 @@ export default function SeriesHeader({
   const ctaLabel = hasProgress ? `CONTINUE CH. ${progress!.chapterNumber}` : 'START READING'
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-12 pb-8 sm:pb-12">
-      <div className="flex gap-4 sm:gap-8">
+    <div className="mx-auto max-w-5xl px-4 pt-6 pb-8 sm:px-6 sm:pt-12 sm:pb-12">
+      {/* mobile: cover + title side by side, buttons full width below.
+          sm+: cover spans both rows; info and buttons centre on it */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-5 sm:gap-x-8 sm:gap-y-6">
 
-        <div className="flex-shrink-0 w-20 min-[375px]:w-24 sm:w-40 md:w-48">
-          <div
-            className="relative w-full aspect-[460/640] rounded-xl overflow-hidden
-                       border border-[var(--ryu-border)] shadow-lg
-                       bg-[var(--ryu-surface-2)]"
-          >
-            {series.cover_image ? (
-              <Image
-                src={series.cover_image}
-                alt={`${series.title} cover`}
-                fill
-                className="object-cover"
-                priority
-              />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-[var(--ryu-text-3)] text-xs text-center px-2">
-                  No Cover
-                </span>
-              </div>
-            )}
-          </div>
+        <div
+          className="ryu-panel relative w-28 aspect-[460/640] overflow-hidden
+                     sm:row-span-2 sm:w-44 md:w-52"
+        >
+          {series.cover_image ? (
+            <Image
+              src={series.cover_image}
+              alt={`${series.title} cover`}
+              fill
+              sizes="(min-width: 768px) 208px, (min-width: 640px) 176px, 112px"
+              className="object-contain"
+              priority
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="px-2 text-center text-xs text-ryu-text-3">No Cover</span>
+            </div>
+          )}
         </div>
 
-        <div className="flex-1 min-w-0">
-
-          <div className="flex flex-wrap items-center gap-2 mb-3">
+        <div className="min-w-0 sm:self-end">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
             {updatedLabel && (
-              <span
-                className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide
-                           bg-[var(--ryu-primary)] text-[var(--ryu-on-primary)]"
-              >
+              <span className="rounded-full bg-ryu-primary px-2.5 py-0.5 text-xs font-bold tracking-wide text-ryu-on-primary">
                 {updatedLabel}
               </span>
             )}
 
-            <span
-              className="rounded-full bg-ryu-accent-deep px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-ryu-on-accent"
-            >
+            <span className="rounded-full bg-ryu-accent-deep px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-ryu-on-accent">
               {series.status === 'completed'
                 ? 'Completed'
                 : series.status === 'hiatus'
@@ -153,74 +145,63 @@ export default function SeriesHeader({
             {genres.map(genre => (
               <span
                 key={genre}
-                className="px-2.5 py-0.5 rounded-full text-xs font-semibold border
-                           border-[var(--ryu-border)] text-[var(--ryu-text-2)]
-                           tracking-wide uppercase"
+                className="rounded-full border border-ryu-border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-ryu-text-2"
               >
                 {genre}
               </span>
             ))}
           </div>
 
-          <h1
-            className="font-comic text-3xl sm:text-4xl md:text-5xl
-                       text-[var(--ryu-text)] leading-none mb-5 wrap-anywhere"
-          >
+          <h1 className="font-comic text-3xl leading-none text-ryu-text wrap-anywhere sm:text-5xl md:text-6xl">
             {series.title}
           </h1>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href={ctaHref}
-            className="ryu-button text-sm"
-          >
-            <BookOpen size={14} />
-            {ctaLabel}
-          </Link>
-
-          {hasProgress && (
-            <Link
-              href={startHref}
-              onClick={handleRestart}
-              aria-label="Restart from Chapter 1"
-              title="Restart from Chapter 1"
-              className="ryu-button ryu-button--paper"
-            >
-              <RotateCcw size={16} />
+        <div className="col-span-2 grid grid-cols-2 gap-3 text-sm sm:col-span-1 sm:col-start-2 sm:flex sm:flex-wrap sm:items-center sm:self-start">
+          <div className="col-span-2 flex gap-3">
+            <Link href={ctaHref} className="ryu-button grow sm:grow-0">
+              <BookOpen size={16} />
+              {ctaLabel}
             </Link>
-          )}
+
+            {hasProgress && (
+              <Link
+                href={startHref}
+                onClick={handleRestart}
+                aria-label="Restart from Chapter 1"
+                title="Restart from Chapter 1"
+                className="ryu-button ryu-button--paper"
+              >
+                <RotateCcw size={16} />
+              </Link>
+            )}
+          </div>
 
           <button
             onClick={toggleBookmark}
             aria-pressed={bookmarked}
-            className={`ryu-button text-sm ${bookmarked ? 'ryu-button--yellow' : 'ryu-button--paper'}`}
+            className={`ryu-button ${bookmarked ? 'ryu-button--yellow' : 'ryu-button--paper'}`}
           >
-            <Bookmark size={14} fill={bookmarked ? 'currentColor' : 'none'} />
+            <Bookmark size={16} fill={bookmarked ? 'currentColor' : 'none'} />
             BOOKMARK
           </button>
 
-          <button
-            onClick={handleShare}
-            className="ryu-button ryu-button--paper text-sm"
-          >
-            <Share2 size={14} />
+          <button onClick={handleShare} className="ryu-button ryu-button--paper uppercase">
+            <Share2 size={16} />
             {copied ? 'Copied!' : 'Share'}
           </button>
 
-            {process.env.NEXT_PUBLIC_EARLY_ACCESS_ENABLED === 'true' && (
-              <Link
-                href="/early-access"
-                className="flex items-center gap-2 px-4 py-2.5 rounded-full border
-                           border-[var(--ryu-ink)] text-[var(--ryu-text)]
-                           text-sm font-semibold
-                           hover:bg-[var(--ryu-surface-3)] transition-colors"
-              >
-                <Bell size={14} />
-                SUBSCRIBE
-              </Link>
-            )}
-
-          </div>
+          {process.env.NEXT_PUBLIC_EARLY_ACCESS_ENABLED === 'true' && (
+            <Link
+              href="/early-access"
+              className="col-span-2 flex items-center justify-center gap-2 rounded-full border
+                         border-ryu-ink px-4 py-2.5 font-semibold text-ryu-text
+                         transition-colors hover:bg-ryu-surface-3"
+            >
+              <Bell size={16} />
+              SUBSCRIBE
+            </Link>
+          )}
         </div>
       </div>
     </div>

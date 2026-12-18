@@ -50,11 +50,21 @@ function ComicBook({ release, href }: { release: Release; href: string }) {
       prefetch={false}
       aria-label={`Read ${release.series?.title}, chapter ${release.chapter_number}`}
     >
-      <Sparkle className="absolute left-[12%] top-[30%] size-[10%]" fill="var(--ryu-paper)" />
-      <Sparkle className="absolute right-[13%] bottom-[24%] size-[8%]" fill="var(--ryu-paper)" />
+      <Sparkle
+        className={`${styles.sparkle} left-[12%] top-[30%] size-[10%]`}
+        fill="var(--ryu-paper)"
+        strokeWidth={1.5}
+      />
+      <Sparkle
+        className={`${styles.sparkle} right-[13%] bottom-[24%] size-[8%] [animation-delay:-1.3s]`}
+        fill="var(--ryu-paper)"
+        strokeWidth={1.5}
+      />
+      {/* same ink-outlined orange bolt as the "Latest releases" heading */}
       <Zap
         className="absolute right-[14%] top-[15%] size-[13%] rotate-12"
         fill="var(--ryu-primary)"
+        strokeWidth={1.5}
       />
       <div className={styles.volume}>
         <div className={styles.cover}>

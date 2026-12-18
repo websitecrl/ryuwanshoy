@@ -5,6 +5,13 @@
   overflow: hidden;
   color: var(--ryu-on-accent);
   border-right: 2px solid var(--ryu-ink);
+  /* .ryu-burst's halftone dots without its sunburst rays */
+  background-color: var(--ryu-accent-deep);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ryu-primary) 40%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: 8px 8px;
 }
 
 .phone {
