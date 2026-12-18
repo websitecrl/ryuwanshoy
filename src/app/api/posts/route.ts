@@ -64,10 +64,6 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
 
-    const MAX_SIZE = 34_000_000
-    if (body.imageBase64 && body.imageBase64.length > MAX_SIZE) {
-      return NextResponse.json({ error: 'File too large. Maximum size is 25MB.' }, { status: 413 })
-    }
     if (!body.imageBase64) {
       return NextResponse.json({ error: 'imageBase64 is required' }, { status: 400 })
     }
@@ -77,7 +73,7 @@ export async function POST(req: NextRequest) {
         imageUrl = await uploadToR2(body.imageBase64, 'posts')
       } catch (uploadErr) {
         if (uploadErr instanceof InvalidImageError) {
-          return NextResponse.json({ error: uploadErr.message }, { status: 400 })
+          return NextResponse.json({ error: uploadErr.message }, { status: uploadErr.status })
         }
         console.error('R2 upload error:', uploadErr)
         return NextResponse.json({ error: 'Image upload failed' }, { status: 500 })

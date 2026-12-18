@@ -45,14 +45,11 @@ export async function POST(request: NextRequest) {
     if (typeof body.bannerImageBase64 !== 'string' || !body.bannerImageBase64) {
       return NextResponse.json({ error: 'bannerImageBase64 must be an image data URI' }, { status: 400 })
     }
-    if (body.bannerImageBase64.length > 34_000_000) { // ~25MB
-      return NextResponse.json({ error: 'Image size exceeds the limit of 25MB' }, { status: 413 })
-    }
     try {
       bannerImage = await uploadToR2(body.bannerImageBase64, 'hero-banners')
     } catch (err) {
       if (err instanceof InvalidImageError) {
-        return NextResponse.json({ error: err.message }, { status: 400 })
+        return NextResponse.json({ error: err.message }, { status: err.status })
       }
       console.error('POST /api/hero-slides upload error:', err)
       return NextResponse.json({ error: 'Image upload failed' }, { status: 500 })

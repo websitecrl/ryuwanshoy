@@ -75,14 +75,10 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
       }
 
       try {
-        if (body.imageBase64.length > 34_000_000) {
-          return NextResponse.json({ error: 'Image too large'}, { status: 413 })
-        }
-
         update.image_url = await uploadToR2(body.imageBase64, 'posts')
       } catch (uploadErr) {
         if (uploadErr instanceof InvalidImageError) {
-          return NextResponse.json({ error: uploadErr.message }, { status: 400 })
+          return NextResponse.json({ error: uploadErr.message }, { status: uploadErr.status })
         }
         console.error('[PATCH /api/posts/[id]] R2 upload error:', uploadErr)
         return NextResponse.json({ error: 'Image upload failed' }, { status: 500 })
