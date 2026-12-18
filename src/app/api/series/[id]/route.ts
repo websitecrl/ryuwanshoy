@@ -126,14 +126,10 @@ export async function PATCH(
 
     if (body.coverImageBase64) {
         try {
-          if (body.coverImageBase64.length > 34_000_000) {
-            return NextResponse.json({ error: 'Image too large'}, { status: 413 })
-          }
-
           payload.cover_image = await uploadToR2(body.coverImageBase64, 'covers')
         } catch (err) {
           if (err instanceof InvalidImageError) {
-            return NextResponse.json({ data: null, error: err.message }, { status: 400 })
+            return NextResponse.json({ data: null, error: err.message }, { status: err.status })
           }
           console.error(`PATCH /api/series/${id} cover upload error:`, err)
           return NextResponse.json(

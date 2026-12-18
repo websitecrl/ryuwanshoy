@@ -15,14 +15,6 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
 
-    // spreads ~2x a single page
-    const MAX_SIZE = body.is_spread ? 100_000_000 : 34_000_000
-    if (body.imageBase64 && body.imageBase64.length > MAX_SIZE) {
-      return NextResponse.json(
-        { error: `File too large. Max is ${body.is_spread ? '75MB' : '25MB'}.` },
-        { status: 413 }
-      )
-    }
     if (!body.chapter_id || typeof body.chapter_id !== 'string') {
       return NextResponse.json(
         { data: null, error: 'chapter_id is required' },
@@ -68,7 +60,7 @@ export async function POST(req: NextRequest) {
       imageUrl = await uploadToR2(body.imageBase64, 'pages')
     } catch (err) {
       if (err instanceof InvalidImageError) {
-        return NextResponse.json({ data: null, error: err.message }, { status: 400 })
+        return NextResponse.json({ data: null, error: err.message }, { status: err.status })
       }
       console.error('POST /api/pages upload error:', err)
       return NextResponse.json(

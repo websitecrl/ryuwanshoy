@@ -2,6 +2,7 @@ import 'server-only'
 import { AwsClient } from 'aws4fetch'
 import { createHash } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
+import { readImageSize } from './image-size'
 
 // aws4fetch (AWS SDK blew the 10ms CPU limit). fetch: check res.ok yourself; lists: raw XML
 
@@ -41,7 +42,16 @@ function getR2() {
 }
 
 /** Thrown when an upload isn't a well-formed data URI of an allowed image type. */
-export class InvalidImageError extends Error {}
+/** routes answer it as { error: message } with this status */
+export class InvalidImageError extends Error {
+  constructor(message: string, readonly status: 400 | 413 = 400) {
+    super(message)
+  }
+}
+
+// browser sends at most ~3200px (spreads) and a few MB; slack above that, well under the 128MB Worker
+const MAX_IMAGE_BASE64 = 16_000_000 // ~12MB image
+const MAX_IMAGE_SIDE   = 4096
 
 // type from magic bytes (the data URI header is client-controlled)
 const IMAGE_SIGNATURES: Array<{ type: string; ext: string; matches: (b: Buffer) => boolean }> = [
@@ -51,8 +61,13 @@ const IMAGE_SIGNATURES: Array<{ type: string; ext: string; matches: (b: Buffer) 
   { type: 'image/gif',  ext: 'gif',  matches: b => b.length > 6 && /^GIF8[79]a$/.test(b.toString('ascii', 0, 6)) },
 ]
 
-/** data URI -> bytes -> real type (JPEG, PNG, WebP, GIF) else InvalidImageError */
+/** data URI -> bytes -> real type (JPEG, PNG, WebP, GIF) within size limits, else InvalidImageError */
 function parseImageDataUri(base64: string): { buffer: Buffer<ArrayBuffer>; contentType: string; ext: string } {
+  // before decoding: don't allocate a buffer for an oversized upload
+  if (base64.length > MAX_IMAGE_BASE64) {
+    throw new InvalidImageError('Image too large (max 12MB after compression).', 413)
+  }
+
   const commaIdx   = base64.indexOf(',')
   const headerPart = base64.slice(0, commaIdx)
 
@@ -64,6 +79,18 @@ function parseImageDataUri(base64: string): { buffer: Buffer<ArrayBuffer>; conte
   const match  = IMAGE_SIGNATURES.find(sig => sig.matches(buffer))
   if (!match) {
     throw new InvalidImageError('Unsupported file type — upload a JPEG, PNG, WebP or GIF')
+  }
+
+  // a small file can claim 50000x50000 and exhaust memory wherever it's decoded
+  const size = readImageSize(buffer)
+  if (!size || size.width === 0 || size.height === 0) {
+    throw new InvalidImageError("Couldn't read the image size. Try saving it as JPG or PNG.")
+  }
+  if (size.width > MAX_IMAGE_SIDE || size.height > MAX_IMAGE_SIDE) {
+    throw new InvalidImageError(
+      `Image is ${size.width} × ${size.height} px (max ${MAX_IMAGE_SIDE} px per side).`,
+      413
+    )
   }
 
   return { buffer, contentType: match.type, ext: match.ext }

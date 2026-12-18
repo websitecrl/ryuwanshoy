@@ -19,9 +19,6 @@ export async function POST(req: NextRequest) {
     if (!body.imageBase64 || typeof body.imageBase64 !== 'string') {
       return NextResponse.json({ error: 'imageBase64 is required' }, { status: 400 })
     }
-    if (body.imageBase64.length > 34_000_000) {
-      return NextResponse.json({ error: 'Image size exceeds the limit of 25MB' }, { status: 413 })
-    }
 
     const imageUrl = await uploadToR2(body.imageBase64, 'settings')
 
@@ -52,7 +49,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: imageUrl })
   } catch (error) {
     if (error instanceof InvalidImageError) {
-      return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ error: error.message }, { status: error.status })
     }
     console.error('POST /api/upload-logo error:', error)
     return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 })
